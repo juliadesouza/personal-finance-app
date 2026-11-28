@@ -18,7 +18,7 @@ import type {
   CategoryData,
   PaymentMethodData,
   SettingsType,
-} from "@/types/setting";
+} from "@/types/expense";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";

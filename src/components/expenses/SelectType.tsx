@@ -5,7 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Type } from "@/types/setting";
+import type { Type } from "@/types/expense";
 import { useExpenseTypes } from "@/hooks/use-expense-types";
 
 interface SelectTypeProps {

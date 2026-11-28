@@ -5,8 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { PaymentMethod } from "@/types/setting";
-import { usePayments } from "@/hooks/use-payments";
+import type { PaymentMethod } from "@/types/expense";
+import { useExpensePayments } from "@/hooks/use-expense-payments";
 
 interface SelectPaymentProps {
   value: string;
@@ -14,7 +14,7 @@ interface SelectPaymentProps {
 }
 
 export function SelectPayment({ value, onChange }: SelectPaymentProps) {
-  const { getPayments } = usePayments();
+  const { getPayments } = useExpensePayments();
 
   const payments = getPayments?.data ?? [];
 

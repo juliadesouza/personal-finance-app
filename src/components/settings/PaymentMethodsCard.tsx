@@ -1,11 +1,11 @@
 import { toast } from "@/components/ui/toast";
 import SettingsCard from "./SettingsCard";
 import { CreditCard } from "lucide-react";
-import type { PaymentMethodData } from "@/types/setting";
-import { usePayments } from "@/hooks/use-payments";
+import type { PaymentMethodData } from "@/types/expense";
+import { useExpensePayments } from "@/hooks/use-expense-payments";
 
 export function PaymentMethodsCard() {
-  const { getPayments, createPayment, deletePayment } = usePayments();
+  const { getPayments, createPayment, deletePayment } = useExpensePayments();
 
   const data = getPayments?.data ?? [];
   const isPending = getPayments?.isPending;

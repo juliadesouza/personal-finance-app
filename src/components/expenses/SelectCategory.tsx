@@ -5,8 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Category } from "@/types/setting";
-import { useCategories } from "@/hooks/use-categories";
+import type { Category } from "@/types/expense";
+import { useExpenseCategories } from "@/hooks/use-expense-categories";
 
 interface SelectCategoryProps {
   value?: string;
@@ -14,7 +14,7 @@ interface SelectCategoryProps {
 }
 
 export function SelectCategory({ value, onChange }: SelectCategoryProps) {
-  const { getCategories } = useCategories();
+  const { getCategories } = useExpenseCategories();
 
   const categories = getCategories?.data;
 

@@ -7,7 +7,7 @@ import {
   type CategoryData,
   type PaymentMethodData,
   type SettingsType,
-} from "@/types/setting";
+} from "@/types/expense";
 import { Button } from "../ui/button";
 
 interface SettingsCardProps {

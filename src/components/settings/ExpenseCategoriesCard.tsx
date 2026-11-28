@@ -1,12 +1,13 @@
-import { useCategories } from "@/hooks/use-categories";
+import { useExpenseCategories } from "@/hooks/use-expense-categories";
 import { toast } from "@/components/ui/toast";
 import { useEffect } from "react";
 import SettingsCard from "./SettingsCard";
 import { TagIcon } from "lucide-react";
-import type { CategoryData } from "@/types/setting";
+import type { CategoryData } from "@/types/expense";
 
 export function ExpenseCategoriesCard() {
-  const { getCategories, createCategory, deleteCategory } = useCategories();
+  const { getCategories, createCategory, deleteCategory } =
+    useExpenseCategories();
 
   const { isPending = false, isError = false } = getCategories;
   const categories = getCategories?.data || [];
