@@ -54,11 +54,11 @@ export function LoadingEducationBudget() {
   );
 }
 export function EducationBudget({
-  spent,
-  target,
-  remaining,
-  progress,
-  budgetPercentage,
+  spent = 0,
+  target = 0,
+  remaining = 0,
+  progress = 0,
+  budgetPercentage = 0,
 }: EducationBudgetProps) {
   return (
     <DetailedCard

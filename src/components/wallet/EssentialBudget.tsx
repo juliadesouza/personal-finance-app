@@ -56,11 +56,11 @@ export function LoadingEssentialBudget() {
   );
 }
 export function EssentialBudget({
-  spent,
-  target,
-  remaining,
-  progress,
-  budgetPercentage,
+  spent = 0,
+  target = 0,
+  remaining = 0,
+  progress = 0,
+  budgetPercentage = 0,
 }: EssentialBudgetProps) {
   return (
     <DetailedCard
