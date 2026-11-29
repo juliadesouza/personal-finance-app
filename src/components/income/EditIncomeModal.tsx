@@ -11,19 +11,27 @@ import { FieldGroup, Field } from "../ui/field";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import z from "zod";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Button } from "../ui/button";
 import { toast } from "../ui/toast";
-import { useSavings } from "@/hooks/use-savings";
-import { Spinner } from "@/components/ui/spinner";
-import { SelectGoal } from "./SelectGoal";
-import type { SavingData } from "@/types/saving";
+import { useIncome } from "@/hooks/use-income";
+import type { IncomeData } from "@/types/income";
 import { formatDateForInput } from "@/utils/format";
+import { Spinner } from "../ui/spinner";
 
-const savingSchema = z.object({
-  goalId: z.coerce.number().positive("Select a goal"),
+type EditIncomeModalProps = {
+  id: number;
+  open: boolean;
+  title: string;
+  amount: number;
+  date: string;
+  onOpenChange: () => void;
+};
+
+const incomeSchema = z.object({
+  title: z.string().trim().min(1, "Title is required"),
   amount: z.preprocess((val) => {
     if (typeof val === "string") {
       return Number(val.replace(",", "."));
@@ -33,68 +41,54 @@ const savingSchema = z.object({
   date: z.string().min(1, "Date is required"),
 });
 
-type SavingFormInput = z.input<typeof savingSchema>;
-type SavingSchema = z.output<typeof savingSchema>;
+type IncomeFormInput = z.input<typeof incomeSchema>;
+type IncomeSchema = z.output<typeof incomeSchema>;
 
-interface EditExpenseProps {
-  id: number;
-  amount: number;
-  date: string;
-  goalId: number;
-  open: boolean;
-  onOpenChange: () => void;
-}
-
-export function EditSaving({
+export function EditIncomeModal({
   id,
-  amount,
-  date,
-  goalId,
   open,
   onOpenChange,
-}: EditExpenseProps) {
-  const { register, reset, handleSubmit, control } = useForm<
-    SavingFormInput,
+  title,
+  amount,
+  date,
+}: EditIncomeModalProps) {
+  const { register, reset, handleSubmit } = useForm<
+    IncomeFormInput,
     unknown,
-    SavingSchema
+    IncomeSchema
   >({
-    resolver: zodResolver(savingSchema),
+    resolver: zodResolver(incomeSchema),
     defaultValues: {
+      title,
       amount,
       date: formatDateForInput(date),
-      goalId,
     },
   });
 
-  const { updateSaving } = useSavings();
-  const isLoading = updateSaving?.isPending || false;
+  const { updateIncome } = useIncome();
+  const isLoading = updateIncome?.isPending || false;
 
   useEffect(() => {
     if (open) {
-      reset({
-        amount,
-        goalId,
-
-        date: formatDateForInput(date),
-      });
+      reset({ title, amount, date: formatDateForInput(date) });
     }
-  }, [open, amount, date, reset, goalId]);
+  }, [open, title, amount, date, reset]);
 
-  const handleEdit = (data: SavingSchema) => {
-    updateSaving.mutate(
-      { id, saving: data as SavingData },
+  const handleEdit = (data: IncomeSchema) => {
+    updateIncome.mutate(
+      { id, income: data as IncomeData },
       {
         onSuccess: () => {
           toast.add({
             type: "success",
-            description: "The saving was updated.",
+            description: "The income was updated.",
           });
           onOpenChange();
         },
         onError: () => {
           toast.add({
             type: "error",
-            description: "The saving could not be updated.",
+            description: "The income could not be updated.",
           });
           onOpenChange();
         },
@@ -108,13 +102,17 @@ export function EditSaving({
         <form onSubmit={handleSubmit(handleEdit)}>
           <DialogHeader>
             <DialogTitle className="text-lg font-medium">
-              Edir saving
+              Edit income
             </DialogTitle>
             <DialogDescription className="mb-4">
-              Fill in the value of the saving to edit it.
+              Fill in the details of the income to edit it.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
+            <Field>
+              <Label htmlFor="title">Title</Label>
+              <Input id="title" {...register("title")} />
+            </Field>
             <div className="flex items-center gap-2">
               <Field>
                 <Label htmlFor="amount">Amount</Label>
@@ -127,23 +125,10 @@ export function EditSaving({
                 />
               </Field>
               <Field>
-                <Label htmlFor="amount">Date</Label>
+                <Label htmlFor="date">Date</Label>
                 <Input id="date" type="date" {...register("date")} />
               </Field>
             </div>
-            <Field>
-              <Label htmlFor="goalId">Goal</Label>
-              <Controller
-                name="goalId"
-                control={control}
-                render={({ field }) => (
-                  <SelectGoal
-                    value={field.value ? String(field.value) : ""}
-                    onChange={(value) => field.onChange(Number(value))}
-                  />
-                )}
-              />
-            </Field>
           </FieldGroup>
           <DialogFooter className="flex items-center justify-between gap-2 mt-4">
             <DialogClose

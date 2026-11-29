@@ -30,7 +30,9 @@ export function SelectType({ value, onChange }: SelectTypeProps) {
   return (
     <Select value={value} onValueChange={handleOnValueChange}>
       <SelectTrigger className="w-full max-w-64">
-        <SelectValue>{selectedType?.title}</SelectValue>
+        <SelectValue placeholder="Select type">
+          {selectedType?.title}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {types?.map((item: Type) => (

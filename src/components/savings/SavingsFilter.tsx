@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { AddSaving } from "./AddSaving";
+import { CreateSavingModal } from "./CreateSavingModal";
 import type { Period, Date } from "@/types/date";
 
 interface SavingFilterProps {
@@ -92,7 +92,7 @@ export function SavingsFilter({
           </InputGroupAddon>
         </InputGroup>
       </div>
-      <AddSaving />
+      <CreateSavingModal />
     </div>
   );
 }

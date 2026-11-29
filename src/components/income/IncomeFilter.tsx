@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { AddIncome } from "./AddIncome";
+import { CreateIncomeModal } from "./CreateIncomeModal";
 import type { Period, Date } from "@/types/date";
 
 interface IncomeFilterProps {
@@ -92,7 +92,7 @@ export default function IncomeFilter({
           </InputGroupAddon>
         </InputGroup>
       </div>
-      <AddIncome />
+      <CreateIncomeModal />
     </div>
   );
 }

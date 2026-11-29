@@ -15,7 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "../ui/dropdown-menu";
-import { EditGoal } from "./EditGoal";
+import { EditGoalModal } from "./EditGoalModal";
 import { useState, type CSSProperties } from "react";
 import { toast } from "../ui/toast";
 import { useGoals } from "@/hooks/use-goals";
@@ -116,7 +116,7 @@ export function GoalCard({
 
   return (
     <>
-      <EditGoal
+      <EditGoalModal
         id={id}
         title={title}
         currentAmount={currentAmount}

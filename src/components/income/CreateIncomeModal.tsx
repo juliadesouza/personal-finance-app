@@ -1,34 +1,26 @@
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogTrigger,
   DialogTitle,
   DialogDescription,
   DialogFooter,
   DialogClose,
 } from "../ui/dialog";
-import { FieldGroup, Field } from "../ui/field";
+import { Button } from "../ui/button";
+import { PlusIcon } from "lucide-react";
+import { Field, FieldGroup } from "../ui/field";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import z from "zod";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
-import { Button } from "../ui/button";
-import { toast } from "../ui/toast";
 import { useIncome } from "@/hooks/use-income";
+import { toast } from "../ui/toast";
 import type { IncomeData } from "@/types/income";
-import { formatDateForInput } from "@/utils/format";
-import { Spinner } from "../ui/spinner";
-
-type EditIncomeProps = {
-  id: number;
-  open: boolean;
-  title: string;
-  amount: number;
-  date: string;
-  onOpenChange: () => void;
-};
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Spinner } from "@/components/ui/spinner";
 
 const incomeSchema = z.object({
   title: z.string().trim().min(1, "Title is required"),
@@ -41,77 +33,79 @@ const incomeSchema = z.object({
   date: z.string().min(1, "Date is required"),
 });
 
+const defaultValues = {
+  title: "",
+  amount: undefined,
+  date: "",
+};
+
 type IncomeFormInput = z.input<typeof incomeSchema>;
 type IncomeSchema = z.output<typeof incomeSchema>;
 
-export function EditIncome({
-  id,
-  open,
-  onOpenChange,
-  title,
-  amount,
-  date,
-}: EditIncomeProps) {
-  const { register, reset, handleSubmit } = useForm<
+export function CreateIncomeModal() {
+  const [open, setOpen] = useState(false);
+
+  const { register, handleSubmit, reset } = useForm<
     IncomeFormInput,
-    unknown,
+    undefined,
     IncomeSchema
-  >({
-    resolver: zodResolver(incomeSchema),
-    defaultValues: {
-      title,
-      amount,
-      date: formatDateForInput(date),
-    },
-  });
+  >({ resolver: zodResolver(incomeSchema), defaultValues });
+  const { createIncome } = useIncome();
 
-  const { updateIncome } = useIncome();
-  const isLoading = updateIncome?.isPending || false;
+  const isLoading = createIncome?.isPending || false;
 
-  useEffect(() => {
-    if (open) {
-      reset({ title, amount, date: formatDateForInput(date) });
-    }
-  }, [open, title, amount, date, reset]);
+  const handleOpenChange = () => {
+    if (isLoading) return;
 
-  const handleEdit = (data: IncomeSchema) => {
-    updateIncome.mutate(
-      { id, income: data as IncomeData },
-      {
-        onSuccess: () => {
-          toast.add({
-            type: "success",
-            description: "The income was updated.",
-          });
-          onOpenChange();
-        },
-        onError: () => {
-          toast.add({
-            type: "error",
-            description: "The income could not be updated.",
-          });
-          onOpenChange();
-        },
+    setOpen((curr) => !curr);
+    reset(defaultValues);
+  };
+
+  const handleAdd = (data: IncomeSchema) => {
+    createIncome.mutate(data as IncomeData, {
+      onSuccess: () => {
+        toast.add({
+          type: "success",
+          description: "Your income has been added successfully.",
+        });
+        setOpen(false);
       },
-    );
+      onError: () => {
+        toast.add({
+          type: "error",
+          description: "We couldn't add your income. Please try again.",
+        });
+      },
+    });
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" showCloseButton={false}>
-        <form onSubmit={handleSubmit(handleEdit)}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger
+        render={
+          <Button className="cursor-pointer">
+            <PlusIcon /> Add Income
+          </Button>
+        }
+      />
+      <DialogContent className="sm-max-w-md" showCloseButton={false}>
+        <form onSubmit={handleSubmit(handleAdd)}>
           <DialogHeader>
             <DialogTitle className="text-lg font-medium">
-              Edit income
+              New Income
             </DialogTitle>
-            <DialogDescription className="mb-4">
-              Fill in the details of the income to edit it.
+            <DialogDescription>
+              Add the details below to keep your income records up to date.
             </DialogDescription>
           </DialogHeader>
-          <FieldGroup>
+          <FieldGroup className="mt-8 mb-8">
             <Field>
               <Label htmlFor="title">Title</Label>
-              <Input id="title" {...register("title")} />
+              <Input
+                id="title"
+                placeholder="e.g Salary"
+                {...register("title")}
+              />
             </Field>
             <div className="flex items-center gap-2">
               <Field>
@@ -130,7 +124,7 @@ export function EditIncome({
               </Field>
             </div>
           </FieldGroup>
-          <DialogFooter className="flex items-center justify-between gap-2 mt-4">
+          <DialogFooter>
             <DialogClose
               render={
                 <Button

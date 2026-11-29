@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from "../ui/select";
 
-interface EditGoalProps {
+interface EditGoalModalProps {
   id: number;
   title: string;
   currentAmount: number;
@@ -63,7 +63,7 @@ const goalSchema = z.object({
 type GoalFormInput = z.input<typeof goalSchema>;
 type GoalSchema = z.output<typeof goalSchema>;
 
-export function EditGoal({
+export function EditGoalModal({
   id,
   title,
   currentAmount,
@@ -73,7 +73,7 @@ export function EditGoal({
   status,
   open,
   onOpenChange,
-}: EditGoalProps) {
+}: EditGoalModalProps) {
   const { register, reset, handleSubmit, setValue, watch } = useForm<
     GoalFormInput,
     unknown,
@@ -154,7 +154,7 @@ export function EditGoal({
               <Label htmlFor="title">Title</Label>
               <Input
                 id="title"
-                placeholder="Ex: MacBook Pro"
+                placeholder="e.g. MacBook Pro"
                 {...register("title")}
               />
             </Field>

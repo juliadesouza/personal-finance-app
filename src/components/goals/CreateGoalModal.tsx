@@ -54,7 +54,7 @@ const defaultValues = {
 type GoalFormInput = z.input<typeof goalSchema>;
 type GoalSchema = z.output<typeof goalSchema>;
 
-export function AddGoal() {
+export function CreateGoalModal() {
   const [open, setOpen] = useState(false);
 
   const { register, handleSubmit, reset } = useForm<
@@ -86,7 +86,6 @@ export function AddGoal() {
           type: "error",
           description: "The goal could not be created.",
         });
-        setOpen(false);
       },
     });
   };
@@ -113,7 +112,7 @@ export function AddGoal() {
               <Label htmlFor="title">Title</Label>
               <Input
                 id="title"
-                placeholder="Ex: MacBook Pro"
+                placeholder="e.g. MacBook Pro"
                 {...register("title")}
               />
             </Field>

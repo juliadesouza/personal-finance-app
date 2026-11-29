@@ -1,6 +1,6 @@
 import { BalanceSummary } from "@/components/common/BalanceSummary";
 import PageHeader from "@/components/common/PageHeader";
-import { EditIncome } from "@/components/income/EditIncome";
+import { EditIncomeModal } from "@/components/income/EditIncomeModal";
 import IncomeFilter from "@/components/income/IncomeFilter";
 import { IncomeTable } from "@/components/income/IncomeTable";
 import { toast } from "@/components/ui/toast";
@@ -85,7 +85,7 @@ export default function Income() {
             isLoading={isLoadingIncome}
           />
           {editingIncome && (
-            <EditIncome
+            <EditIncomeModal
               id={editingIncome?.id}
               open
               onOpenChange={() => setEditingIncome(null)}

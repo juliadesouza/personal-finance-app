@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { AddGoal } from "./AddGoal";
+import { CreateGoalModal } from "./CreateGoalModal";
 import type { Date, Period } from "@/types/date";
 
 interface GoalsFilterProps {
@@ -98,7 +98,7 @@ export default function GoalsFilter({
         </Select>
       </div>
 
-      <AddGoal />
+      <CreateGoalModal />
     </div>
   );
 }

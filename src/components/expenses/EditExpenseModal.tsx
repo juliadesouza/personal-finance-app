@@ -25,7 +25,7 @@ import { formatDateForInput } from "@/utils/format";
 import { Checkbox } from "../ui/checkbox";
 import { Spinner } from "../ui/spinner";
 
-interface EditExpenseProps {
+interface EditExpenseModalProps {
   id: number;
   title: string;
   amount: number;
@@ -56,7 +56,7 @@ const expenseSchema = z.object({
 type ExpenseFormInput = z.input<typeof expenseSchema>;
 type ExpenseSchema = z.output<typeof expenseSchema>;
 
-export function EditExpense({
+export function EditExpenseModal({
   id,
   title,
   amount,
@@ -67,7 +67,7 @@ export function EditExpense({
   open,
   onOpenChange,
   isSimulation,
-}: EditExpenseProps) {
+}: EditExpenseModalProps) {
   const { register, control, reset, handleSubmit } = useForm<
     ExpenseFormInput,
     unknown,

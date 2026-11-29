@@ -11,7 +11,7 @@ import { ALL, getDefaultPeriod } from "@/utils/format";
 import { useState } from "react";
 import type { SortOrder } from "@/components/common/SortableHead";
 import { toast } from "@/components/ui/toast";
-import { EditSaving } from "@/components/savings/EditSaving";
+import { EditSavingModal } from "@/components/savings/EditSavingModal";
 
 const PAGE_SIZE = 12;
 
@@ -113,7 +113,7 @@ export default function Savings() {
           isLoading={isPending}
         />
         {editingSaving && (
-          <EditSaving
+          <EditSavingModal
             key={editingSaving.id}
             id={editingSaving.id}
             amount={editingSaving.amount}

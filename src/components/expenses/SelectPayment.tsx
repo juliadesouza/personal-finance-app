@@ -31,7 +31,9 @@ export function SelectPayment({ value, onChange }: SelectPaymentProps) {
   return (
     <Select value={value} onValueChange={handleOnValueChange}>
       <SelectTrigger className="w-full max-w-64">
-        <SelectValue>{selectedPayment?.title}</SelectValue>
+        <SelectValue placeholder="Select payment">
+          {selectedPayment?.title}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {payments?.map((item: PaymentMethod) => (

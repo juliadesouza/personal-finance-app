@@ -83,8 +83,10 @@ export type Type = {
 
 export const SETTINGS_TYPES = {
   EXPENSE_CATEGORY: "expense-category",
-  PAYMENT_METHOD: "payment-method",
+  EXPENSE_PAYMENT_METHOD: "expense-payment-method",
   EXPENSE_TYPE: "expense-type",
+  WISHLIST_CATEGORY: "wishlist-category",
+  WISHLIST_TAG: "wishlist-tag",
 } as const;
 
 export type SettingsType = (typeof SETTINGS_TYPES)[keyof typeof SETTINGS_TYPES];

@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { AddExpense } from "./AddExpense";
+import { CreateExpenseModal } from "./CreateExpenseModal";
 import type { Period, Date } from "@/types/date";
 
 interface ExpensesFilterProps {
@@ -92,7 +92,7 @@ export default function ExpensesFilter({
           </InputGroupAddon>
         </InputGroup>
       </div>
-      <AddExpense />
+      <CreateExpenseModal />
     </div>
   );
 }

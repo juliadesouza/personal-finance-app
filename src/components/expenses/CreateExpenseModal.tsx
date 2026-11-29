@@ -64,7 +64,7 @@ const defaultValues = {
 type ExpenseFormInput = z.input<typeof expenseSchema>;
 type ExpenseSchema = z.output<typeof expenseSchema>;
 
-export function AddExpense() {
+export function CreateExpenseModal() {
   const [open, setOpen] = useState(false);
 
   const { register, handleSubmit, control, reset } = useForm<
@@ -99,7 +99,6 @@ export function AddExpense() {
           type: "error",
           description: "We couldn't add your expense. Please try again.",
         });
-        setOpen(false);
       },
     });
   };
@@ -128,7 +127,7 @@ export function AddExpense() {
               <Label htmlFor="title">Title</Label>
               <Input
                 id="title"
-                placeholder="Ex: restaurant"
+                placeholder="e.g. Restaurant"
                 {...register("title")}
               />
             </Field>

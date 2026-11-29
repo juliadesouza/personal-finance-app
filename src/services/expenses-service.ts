@@ -18,7 +18,7 @@ export async function getDates() {
 }
 
 export async function createExpense(expense: ExpenseData) {
-  const { data } = await api.put("/expenses", { ...expense });
+  const { data } = await api.post("/expenses", { ...expense });
   return data;
 }
 
@@ -45,7 +45,7 @@ export async function getCategories() {
 }
 
 export async function createCategory({ title, color }: CategoryData) {
-  const { data } = await api.put("/expenses/categories", {
+  const { data } = await api.post("/expenses/categories", {
     title,
     color,
   });
@@ -63,7 +63,10 @@ export async function getPayments() {
 }
 
 export async function createPayment({ title, color }: PaymentMethodData) {
-  const { data } = await api.put("/expenses/payment-methods", { title, color });
+  const { data } = await api.post("/expenses/payment-methods", {
+    title,
+    color,
+  });
   return data;
 }
 

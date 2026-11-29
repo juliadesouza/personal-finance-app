@@ -43,7 +43,7 @@ const defaultValues = {
   date: "",
 } satisfies Partial<SavingFormInput>;
 
-export function AddSaving() {
+export function CreateSavingModal() {
   const [open, setOpen] = useState(false);
 
   const { register, reset, handleSubmit, control } = useForm<
@@ -77,7 +77,6 @@ export function AddSaving() {
           type: "error",
           description: "We couldn't add to savings. Please try again.",
         });
-        setOpen(false);
       },
     });
   };

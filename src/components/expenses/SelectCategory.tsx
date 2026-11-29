@@ -31,7 +31,9 @@ export function SelectCategory({ value, onChange }: SelectCategoryProps) {
   return (
     <Select value={value} onValueChange={handleOnValueChange}>
       <SelectTrigger className="w-full max-w-64">
-        <SelectValue>{selectedCategory?.title}</SelectValue>
+        <SelectValue placeholder="Select category">
+          {selectedCategory?.title}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {categories?.map((item: Category) => (
