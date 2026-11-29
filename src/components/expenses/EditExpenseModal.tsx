@@ -119,16 +119,15 @@ export function EditExpenseModal({
         onSuccess: () => {
           toast.add({
             type: "success",
-            description: "The expense was updated.",
+            description: "Expense updated successfully.",
           });
           onOpenChange();
         },
         onError: () => {
           toast.add({
             type: "error",
-            description: "The expense could not be updated.",
+            description: "Failed to update expense. Please try again.",
           });
-          onOpenChange();
         },
       },
     );
@@ -143,7 +142,7 @@ export function EditExpenseModal({
               Edit expense
             </DialogTitle>
             <DialogDescription className="mb-4">
-              Fill in the details of the expense to edit it.
+              Update the details below to edit this expense.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>

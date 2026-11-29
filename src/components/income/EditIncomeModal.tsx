@@ -81,16 +81,15 @@ export function EditIncomeModal({
         onSuccess: () => {
           toast.add({
             type: "success",
-            description: "The income was updated.",
+            description: "Income updated successfully.",
           });
           onOpenChange();
         },
         onError: () => {
           toast.add({
             type: "error",
-            description: "The income could not be updated.",
+            description: "Failed to update income. Please try again.",
           });
-          onOpenChange();
         },
       },
     );
@@ -105,7 +104,7 @@ export function EditIncomeModal({
               Edit income
             </DialogTitle>
             <DialogDescription className="mb-4">
-              Fill in the details of the income to edit it.
+              Update the details below to edit this income.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>

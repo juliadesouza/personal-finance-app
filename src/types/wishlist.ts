@@ -18,6 +18,18 @@ export type TagData = {
   title: string;
 };
 
+export type WishlistPriority = "LOW" | "MEDIUM" | "HIGH";
+
+export type WishlistItem = {
+  id: number;
+  title: string;
+  price: number;
+  imageUrl: string;
+  priority: string;
+  category: Category;
+  tags: Tag[];
+};
+
 export type WishlistItemData = {
   title: string;
   price: number;
@@ -25,4 +37,15 @@ export type WishlistItemData = {
   priority: string;
   categoryId: number;
   tagIds: number[];
+};
+
+export type WishlistItemsFilter = {
+  categoryId?: number;
+  priority?: string;
+  search?: string;
+};
+
+export type UpdateWishlistItem = {
+  id: number;
+  item: WishlistItemData;
 };

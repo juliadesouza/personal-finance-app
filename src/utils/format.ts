@@ -12,7 +12,7 @@ export function formatCurrency(value: number): string | null {
 }
 
 export function formatDate(value: string): string {
-  const [year, month, day] = value.split(" ")[0].split("-");
+  const [year, month, day] = value.split("T")[0].split("-");
   return `${day}/${month}/${year}`;
 }
 

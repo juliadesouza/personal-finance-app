@@ -1,50 +1,75 @@
-import { useState } from "react";
 import PageHeader from "@/components/common/PageHeader";
-import GoalsFilter from "@/components/goals/GoalsFilter";
-import { useGoals, useGoalDates } from "@/hooks/use-goals";
-import type { FilterGoal, Goal, GoalStatus } from "@/types/goal";
-import { GoalCard, LoadingGoalCard } from "@/components/goals/GoalCard";
-import type { Date, Period } from "@/types/date";
-import { ALL, getDefaultPeriod } from "@/utils/format";
-import { GoalsTotal } from "@/components/goals/GoalsTotal";
-import { SavingsChart } from "@/components/savings/SavingsChart";
-import CreateWishlistCategoryModal from "@/components/settings/wishlist/categories/CreateWishlistCategoryModal";
-import { CreateWishlistItemModal } from "@/components/wishlist/CreateWishlistItemModal";
+import { useWishlist } from "@/hooks/use-wishlist";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import type { Tag, WishlistItem, WishlistPriority } from "@/types/wishlist";
+import { cn } from "@/lib/utils";
+import { ALL, formatCurrency } from "@/utils/format";
+import { WishlistFilter } from "@/components/wishlist/WishlistFilter";
+import { useState } from "react";
+import useDebouncedValue from "@/hooks/use-debounced-value";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontalIcon } from "lucide-react";
+import { toast } from "@/components/ui/toast";
+import { EditWishlistItemModal } from "@/components/wishlist/EditWishlistItemModal";
+
+type Priority = WishlistItem["priority"];
+
+const priorityLabels: Record<Priority, string> = {
+  LOW: "Low",
+  MEDIUM: "Medium",
+  HIGH: "High",
+};
+
+const priorityStyles: Record<Priority, string> = {
+  LOW: "bg-green-50 text-green-700",
+  MEDIUM: "bg-yellow-50 text-yellow-700",
+  HIGH: "bg-red-50 text-red-700",
+};
 
 export default function Wishlist() {
-  const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
-  const [selectedStatus, setSelectedStatus] = useState<GoalStatus | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(ALL);
+  const [selectedPriority, setSelectedPriority] = useState(ALL);
+  const [search, setSearch] = useState("");
+  const [editingItem, setEditingItem] = useState<WishlistItem | null>(null);
 
-  const { data: dates } = useGoalDates();
+  const debouncedSearch = useDebouncedValue(search.trim());
 
-  const dateOptions: Date[] = dates ?? [];
-  const period = selectedPeriod ?? getDefaultPeriod(dateOptions);
-
-  const filters: FilterGoal = {
-    year: period.year === ALL ? undefined : Number(period.year),
-    month: period.month === ALL ? undefined : Number(period.month),
-    status: selectedStatus ?? undefined,
-  };
-
-  const { getGoals, getTotal } = useGoals(filters, {
-    enabled: !!dates,
+  const { getWishlistItems, deleteWishlistItem } = useWishlist({
+    ...(debouncedSearch && { search: debouncedSearch }),
+    categoryId:
+      selectedCategoryId === ALL ? undefined : Number(selectedCategoryId),
+    priority: selectedPriority === ALL ? undefined : selectedPriority,
   });
 
-  const { data: goals = [], isPending } = getGoals;
-  const { data: total = [], isPending: isPendingTotal } = getTotal;
+  const items = getWishlistItems?.data;
+  const isLoading = getWishlistItems?.isPending;
 
-  const handlePeriodChange = (next: Period) => {
-    setSelectedPeriod(next);
+  const handleDelete = (id: number, title: string) => {
+    deleteWishlistItem.mutate(id, {
+      onSuccess: () =>
+        toast.add({
+          type: "success",
+          description: `Item "${title}" deleted successfully.`,
+        }),
+      onError: () =>
+        toast.add({
+          type: "error",
+          description: "Couldn't delete item. Please try again.",
+        }),
+    });
   };
-
-  const handleStatusChange = (newStatus: GoalStatus | null) => {
-    setSelectedStatus(newStatus);
-  };
-
-  const hasNoData = !isPending && goals.length === 0;
-  const hasActiveFilters = Object.values(filters).some(
-    (value) => value !== undefined,
-  );
 
   return (
     <section className="w-full">
@@ -54,46 +79,115 @@ export default function Wishlist() {
       />
 
       <main>
-        <CreateWishlistItemModal />
-        <GoalsFilter
-          dateOptions={dateOptions}
-          period={period}
-          status={selectedStatus}
-          onPeriodChange={handlePeriodChange}
-          onStatusChange={handleStatusChange}
+        <WishlistFilter
+          search={search}
+          selectedCategoryId={selectedCategoryId}
+          selectedPriority={selectedPriority}
+          onSearchChange={setSearch}
+          onChangeCategory={setSelectedCategoryId}
+          onChangePriority={setSelectedPriority}
         />
-
-        <div className="grid grid-cols-3 gap-8">
-          {!isPending &&
-            goals.map((goal: Goal) => (
-              <GoalCard {...goal} key={`goal-card-${goal.id}`} />
-            ))}
-
-          {isPending &&
-            Array.from({ length: 3 }, (_, i) => (
-              <LoadingGoalCard key={`goal-card-${i}`} />
-            ))}
-        </div>
-
-        {hasNoData && (
-          <div className="flex flex-col items-center justify-center text-center py-10">
-            <h3 className="text-xl font-semibold mb-4">
-              {hasActiveFilters ? "No goals found" : "Create your first goal"}
-            </h3>
-
-            <p className="text-md text-muted-foreground">
-              {hasActiveFilters
-                ? "No goals match the selected filters. Try changing your filters."
-                : "Set a target, choose a date and track your progress along the way."}
-            </p>
-          </div>
+        {isLoading && (
+          <p className="mt-16 text-center text-muted-foreground">
+            Loading your wishlist...
+          </p>
         )}
-        <div className="grid grid-cols-3 gap-8 mt-8">
-          <GoalsTotal items={total} isLoading={isPendingTotal} />
-          <div className="col-span-2">
-            <SavingsChart />
-          </div>
+        {!isLoading && items.length === 0 && (
+          <p className="mt-16 text-center text-muted-foreground">
+            Your wishlist is empty. Start adding products you'd love to buy and
+            keep track of the things you want.
+          </p>
+        )}
+        <div className="grid grid-cols-4 gap-5">
+          {!isLoading &&
+            items?.length > 0 &&
+            items?.map((item: WishlistItem) => (
+              <Card className="bg-white overflow-hidden pt-0">
+                <div className="h-48 bg-gray-50 relative">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="w-full h-full object-contain"
+                  />
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8 cursor-pointer absolute top-2 right-2"
+                        >
+                          <MoreHorizontalIcon />
+                          <span className="sr-only">Open menu</span>
+                        </Button>
+                      }
+                    />
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        className="cursor-pointer"
+                        onClick={() => setEditingItem(item)}
+                      >
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="cursor-pointer"
+                        variant="destructive"
+                        onClick={() => handleDelete(item.id, item.title)}
+                      >
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+                <CardHeader>
+                  <CardDescription className="flex items-center justify-between text-xs">
+                    <span>{item.category.title}</span>
+                    <span
+                      className={cn(
+                        "px-2 py-1 rounded-full font-medium text-xs",
+                        priorityStyles[item.priority],
+                      )}
+                    >
+                      {priorityLabels[item.priority]}
+                    </span>
+                  </CardDescription>
+                  <CardTitle className="text-sm font-semibold">
+                    {item.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <span className="text-md font-semibold">
+                    {formatCurrency(item.price) ?? 0}
+                  </span>
+                  <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                    {item.tags.map((tag: Tag) => (
+                      <span
+                        key={tag.id}
+                        className="bg-gray-100 px-2 py-1 rounded-sm whitespace-nowrap"
+                      >
+                        #{tag.title}
+                      </span>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
         </div>
+
+        {editingItem && (
+          <EditWishlistItemModal
+            key={editingItem.id}
+            id={editingItem.id}
+            title={editingItem.title}
+            price={editingItem.price}
+            categoryId={editingItem.category.id}
+            priority={editingItem.priority as WishlistPriority}
+            tagIds={editingItem.tags.map((tag) => tag.id)}
+            imageUrl={editingItem.imageUrl}
+            open
+            onOpenChange={() => setEditingItem(null)}
+          />
+        )}
       </main>
     </section>
   );

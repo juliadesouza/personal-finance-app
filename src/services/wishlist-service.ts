@@ -1,10 +1,31 @@
-import type { CategoryData, TagData, WishlistItemData } from "@/types/wishlist";
+import type {
+  CategoryData,
+  TagData,
+  UpdateWishlistItem,
+  WishlistItemData,
+  WishlistItemsFilter,
+} from "@/types/wishlist";
 import { api } from "./api";
 
 export async function createWishlistItem(item: WishlistItemData) {
   const { data } = await api.post("/wishlist", {
     ...item,
   });
+  return data;
+}
+
+export async function getWishlistItems(filters: WishlistItemsFilter) {
+  const { data } = await api.get("/wishlist", { params: filters });
+  return data;
+}
+
+export async function deleteWishlistItem(id: number) {
+  const { data } = await api.delete(`/wishlist/${id}`);
+  return data;
+}
+
+export async function updateWishlistItem({ id, item }: UpdateWishlistItem) {
+  const { data } = await api.patch(`/wishlist/${id}`, { ...item });
   return data;
 }
 
