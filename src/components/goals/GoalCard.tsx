@@ -89,6 +89,7 @@ export function GoalCard({
   dueDate,
   status,
 }: GoalCardProps) {
+  console.log(saving, left, progress, currentAmount, targetAmount, title);
   const [openEditModal, setOpenEditModal] = useState(false);
 
   const style = GOAL_STATUS[status];
@@ -191,8 +192,8 @@ export function GoalCard({
                   </span>
                 </div>
                 <p className="text-xs">
-                  Save
-                  <b className="font-semibold">{formatCurrency(saving) ?? 0}</b>
+                  Save{" "}
+                  <b className="font-semibold">{formatCurrency(saving) ?? 0}</b>{" "}
                   per month to reach your goal on time.
                 </p>
               </div>

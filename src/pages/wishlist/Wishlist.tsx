@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { MoreHorizontalIcon } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { EditWishlistItemModal } from "@/components/wishlist/EditWishlistItemModal";
+import { TablePagination } from "@/components/common/TablePagination";
 
 type Priority = WishlistItem["priority"];
 
@@ -43,17 +44,20 @@ export default function Wishlist() {
   const [selectedPriority, setSelectedPriority] = useState(ALL);
   const [search, setSearch] = useState("");
   const [editingItem, setEditingItem] = useState<WishlistItem | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const debouncedSearch = useDebouncedValue(search.trim());
 
   const { getWishlistItems, deleteWishlistItem } = useWishlist({
+    page: currentPage,
+    limit: 10,
     ...(debouncedSearch && { search: debouncedSearch }),
     categoryId:
       selectedCategoryId === ALL ? undefined : Number(selectedCategoryId),
     priority: selectedPriority === ALL ? undefined : selectedPriority,
   });
-
-  const items = getWishlistItems?.data;
+  const items = getWishlistItems?.data?.data ?? [];
+  const pagination = getWishlistItems?.data?.meta;
   const isLoading = getWishlistItems?.isPending;
 
   const handleDelete = (id: number, title: string) => {
@@ -98,12 +102,12 @@ export default function Wishlist() {
             keep track of the things you want.
           </p>
         )}
-        <div className="grid grid-cols-4 gap-5">
+        <div className="grid grid-cols-5 gap-5">
           {!isLoading &&
             items?.length > 0 &&
             items?.map((item: WishlistItem) => (
               <Card className="bg-white overflow-hidden pt-0">
-                <div className="h-48 bg-gray-50 relative">
+                <div className="h-40 bg-gray-50 relative">
                   <img
                     src={item.imageUrl}
                     alt={item.title}
@@ -144,7 +148,7 @@ export default function Wishlist() {
                     <span>{item.category.title}</span>
                     <span
                       className={cn(
-                        "px-2 py-1 rounded-full font-medium text-xs",
+                        "px-2 py-1 rounded-full font-medium",
                         priorityStyles[item.priority],
                       )}
                     >
@@ -156,14 +160,14 @@ export default function Wishlist() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <span className="text-md font-semibold">
+                  <span className="text-base font-semibold">
                     {formatCurrency(item.price) ?? 0}
                   </span>
                   <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                     {item.tags.map((tag: Tag) => (
                       <span
                         key={tag.id}
-                        className="bg-gray-100 px-2 py-1 rounded-sm whitespace-nowrap"
+                        className="bg-gray-100 p-1 rounded-sm whitespace-nowrap"
                       >
                         #{tag.title}
                       </span>
@@ -173,7 +177,15 @@ export default function Wishlist() {
               </Card>
             ))}
         </div>
-
+        {!isLoading && (
+          <TablePagination
+            page={currentPage}
+            total={pagination?.total}
+            totalPages={pagination?.totalPages}
+            onPageChange={setCurrentPage}
+            pageSize={pagination?.pageSize}
+          />
+        )}
         {editingItem && (
           <EditWishlistItemModal
             key={editingItem.id}

@@ -1,5 +1,6 @@
 import { useWishlistCategories } from "@/hooks/use-wishlist-categories";
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { CircleSmall, ShoppingBag, Trash } from "lucide-react";
@@ -49,10 +50,10 @@ export function WishlistCategoriesCard() {
           type: "success",
           description: "Category deleted successfully.",
         }),
-      onError: () =>
+      onError: (error) =>
         toast.add({
           type: "error",
-          description: "Unable to delete category.",
+          description: getErrorMessage(error, "Unable to delete category."),
         }),
     });
   };

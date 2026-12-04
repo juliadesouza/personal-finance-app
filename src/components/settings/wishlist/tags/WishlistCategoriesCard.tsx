@@ -1,4 +1,5 @@
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { TagIcon, Trash } from "lucide-react";
@@ -48,10 +49,10 @@ export function WishlistTagsCard() {
           type: "success",
           description: "Tag deleted successfully.",
         }),
-      onError: () =>
+      onError: (error) =>
         toast.add({
           type: "error",
-          description: "Unable to delete tag.",
+          description: getErrorMessage(error, "Unable to delete tag."),
         }),
     });
   };
@@ -81,7 +82,7 @@ export function WishlistTagsCard() {
               {tags.map(({ id, title: name }: Tag) => (
                 <TableRow key={id} className="hover:bg-transparent">
                   <TableCell>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center">
                       #<span>{name}</span>
                     </div>
                   </TableCell>

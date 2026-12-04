@@ -43,6 +43,8 @@ export type WishlistItemsFilter = {
   categoryId?: number;
   priority?: string;
   search?: string;
+  page?: number;
+  limit?: number;
 };
 
 export type UpdateWishlistItem = {

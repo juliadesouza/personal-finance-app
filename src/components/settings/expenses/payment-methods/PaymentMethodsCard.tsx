@@ -1,4 +1,5 @@
 import { toast } from "@/components/ui/toast";
+import { getErrorMessage } from "@/lib/error-message";
 import { CircleSmall, CreditCard, Trash } from "lucide-react";
 import type { PaymentMethodData, PaymentMethod } from "@/types/expense";
 import { useExpensePayments } from "@/hooks/use-expense-payments";
@@ -38,10 +39,10 @@ export function PaymentMethodsCard() {
           type: "success",
           description: "Payment method deleted successfully.",
         }),
-      onError: () =>
+      onError: (error) =>
         toast.add({
           type: "error",
-          description: "Unable to delete payment method.",
+          description: getErrorMessage(error, "Unable to delete payment method."),
         }),
     });
   };

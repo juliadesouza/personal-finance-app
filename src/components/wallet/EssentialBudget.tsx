@@ -18,8 +18,9 @@ const Message = ({ remaining }: MessageProps) => {
   if (remaining > 0) {
     return (
       <p className="text-sm">
-        <b className="font-semibold"> {formatCurrency(remaining)}</b> left to
-        reach your monthly goal
+        You still have{" "}
+        <b className="font-semibold">{formatCurrency(remaining)}</b> available
+        for essential expenses this month.
       </p>
     );
   }
@@ -27,17 +28,15 @@ const Message = ({ remaining }: MessageProps) => {
   if (remaining === 0) {
     return (
       <p className="text-sm">
-        You've reached your essentials budget for this month.
+        You've used your entire essentials budget for this month.
       </p>
     );
   }
 
   return (
     <p className="text-sm">
-      <b className="font-semibold text-destructive">
-        {formatCurrency(Math.abs(remaining))}
-      </b>{" "}
-      over your essentials budget this month
+      You've exceeded your essentials budget by{" "}
+      <b className="font-semibold">{formatCurrency(Math.abs(remaining))}</b>.
     </p>
   );
 };

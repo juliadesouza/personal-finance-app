@@ -42,7 +42,7 @@ export function getDefaultPeriod(dateOptions: DateOption[]): Period {
   return { year: y, month: m };
 }
 
-export const formatDateForInput = (date: string) => date.split(" ")[0];
+export const formatDateForInput = (date: string) => date.split("T")[0];
 
 export function getPageItems(
   page: number,

@@ -59,7 +59,7 @@ export function WishlistFilter({
     <div className="flex items-center justify-between mb-8">
       <div className="flex items-center gap-2 flex-1 mr-2">
         <Select value={selectedCategoryId} onValueChange={handleCategoryChange}>
-          <SelectTrigger>
+          <SelectTrigger className="min-w-45">
             <SelectValue placeholder="All categories">
               {selectedCategory?.title ?? "All categories"}
             </SelectValue>
@@ -77,7 +77,7 @@ export function WishlistFilter({
         </Select>
 
         <Select value={selectedPriority} onValueChange={handlePriorityChange}>
-          <SelectTrigger>
+          <SelectTrigger className="min-w-45">
             <SelectValue placeholder="All priorities">
               {!selectedPriority || selectedPriority === ALL
                 ? "All priorities"

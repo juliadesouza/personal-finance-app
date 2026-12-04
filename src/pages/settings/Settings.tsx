@@ -12,7 +12,7 @@ export default function Settings() {
         title="Settings"
         description="Manage the preferences that shape your financial experience."
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         <ExpenseCategoriesCard />
         <ExpenseTypesCard />
         <PaymentMethodsCard />

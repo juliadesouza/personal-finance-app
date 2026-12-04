@@ -33,7 +33,7 @@ export async function updateExpense({ id, expense }: UpdateExpense) {
 }
 
 export async function getExpensesByCategory(filters: FilterExpense) {
-  const { data } = await api.get("/expenses/summary/by-category'", {
+  const { data } = await api.get("/expenses/summary/by-category", {
     params: filters,
   });
   return data;
