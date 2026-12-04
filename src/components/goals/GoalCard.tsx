@@ -89,7 +89,6 @@ export function GoalCard({
   dueDate,
   status,
 }: GoalCardProps) {
-  console.log(saving, left, progress, currentAmount, targetAmount, title);
   const [openEditModal, setOpenEditModal] = useState(false);
 
   const style = GOAL_STATUS[status];

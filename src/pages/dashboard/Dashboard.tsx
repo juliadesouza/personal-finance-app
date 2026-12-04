@@ -53,8 +53,11 @@ export default function Dashboard() {
 
   const { data: goals = [], isPending: isPendingGoals } = getGoals;
 
+  // Pick a month from the newly selected year, not the one being left.
   const handleYearChange = (year: string | null) => {
-    if (year) setSelected({ year, month: months[0] });
+    if (!year) return;
+    const yearMonths = dateOptions.find((d) => d.year === year)?.months ?? [];
+    setSelected({ year, month: yearMonths[0] });
   };
 
   const handleMonthChange = (month: string | null) => {

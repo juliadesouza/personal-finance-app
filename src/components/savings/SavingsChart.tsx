@@ -9,8 +9,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { useSavings } from "@/hooks/use-savings";
-import type { Saving } from "@/types/saving";
+import { useSavingsMonthlyTotals } from "@/hooks/use-savings";
 import { Skeleton } from "../ui/skeleton";
 
 const chartConfig = {
@@ -26,29 +25,11 @@ type ChartData = {
 };
 
 export function SavingsChart() {
-  const { getSavings } = useSavings();
-  const { data, isPending = false } = getSavings;
+  // Totals per month across every saving, computed by the API.
+  const { data, isPending } = useSavingsMonthlyTotals();
+  const chartData: ChartData[] = data ?? [];
 
-  const savings: Saving[] = data?.items ?? [];
-
-  const chartData = Object.values(
-    savings.reduce<Record<string, ChartData>>((acc, saving) => {
-      const date = saving.date.slice(0, 7);
-
-      if (!acc[date]) {
-        acc[date] = {
-          date,
-          amount: 0,
-        };
-      }
-
-      acc[date].amount += Number(saving.amount);
-
-      return acc;
-    }, {}),
-  ).sort((a, b) => a.date.localeCompare(b.date));
-
-  const hasNoData = !isPending && savings.length === 0;
+  const hasNoData = !isPending && chartData.length === 0;
   return (
     <Card>
       <CardHeader>

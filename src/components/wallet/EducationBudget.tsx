@@ -1,4 +1,4 @@
-import { Gift } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { DetailedCard } from "./DetailedCard";
 import { formatCurrency } from "@/utils/format";
 
@@ -51,7 +51,7 @@ export function LoadingEducationBudget() {
       target={0}
       title="Education budget"
       description="Target: x% of your monthly income"
-      icon={<Gift className="text-muted-foreground size-5" />}
+      icon={<GraduationCap className="text-muted-foreground size-5" />}
     />
   );
 }
@@ -70,7 +70,7 @@ export function EducationBudget({
       target={target}
       progress={progress}
       message={<Message remaining={remaining} />}
-      icon={<Gift className="text-muted-foreground size-5" />}
+      icon={<GraduationCap className="text-muted-foreground size-5" />}
     />
   );
 }

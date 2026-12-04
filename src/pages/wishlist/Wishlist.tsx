@@ -24,6 +24,7 @@ import { MoreHorizontalIcon } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { EditWishlistItemModal } from "@/components/wishlist/EditWishlistItemModal";
 import { TablePagination } from "@/components/common/TablePagination";
+import { WishlistImage } from "@/components/wishlist/WishlistImage";
 
 type Priority = WishlistItem["priority"];
 
@@ -106,13 +107,9 @@ export default function Wishlist() {
           {!isLoading &&
             items?.length > 0 &&
             items?.map((item: WishlistItem) => (
-              <Card className="bg-white overflow-hidden pt-0">
+              <Card key={item.id} className="bg-white overflow-hidden pt-0">
                 <div className="h-40 bg-gray-50 relative">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="w-full h-full object-contain"
-                  />
+                  <WishlistImage src={item.imageUrl} alt={item.title} />
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                       render={
