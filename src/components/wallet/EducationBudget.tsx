@@ -1,4 +1,4 @@
-import { Gift } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { DetailedCard } from "./DetailedCard";
 import { formatCurrency } from "@/utils/format";
 
@@ -18,24 +18,26 @@ const Message = ({ remaining }: MessageProps) => {
   if (remaining > 0) {
     return (
       <p className="text-sm">
-        <b className="font-semibold"> {formatCurrency(remaining)}</b> left to
-        reach your monthly goal
+        You still have{" "}
+        <b className="font-semibold">{formatCurrency(remaining)}</b> available
+        for education expenses this month.
       </p>
     );
   }
 
   if (remaining === 0) {
     return (
-      <p className="text-sm">You've reached your free budget for this month.</p>
+      <p className="text-sm">
+        You've used your entire education budget for this month.
+      </p>
     );
   }
 
   return (
     <p className="text-sm">
-      <b className="font-semibold text-destructive">
-        {formatCurrency(Math.abs(remaining))}
-      </b>{" "}
-      over your free budget this month
+      You've exceeded your education budget by{" "}
+      <b className="font-semibold">{formatCurrency(Math.abs(remaining))}</b>{" "}
+      this month.
     </p>
   );
 };
@@ -49,16 +51,16 @@ export function LoadingEducationBudget() {
       target={0}
       title="Education budget"
       description="Target: x% of your monthly income"
-      icon={<Gift className="text-muted-foreground size-5" />}
+      icon={<GraduationCap className="text-muted-foreground size-5" />}
     />
   );
 }
 export function EducationBudget({
-  spent,
-  target,
-  remaining,
-  progress,
-  budgetPercentage,
+  spent = 0,
+  target = 0,
+  remaining = 0,
+  progress = 0,
+  budgetPercentage = 0,
 }: EducationBudgetProps) {
   return (
     <DetailedCard
@@ -68,7 +70,7 @@ export function EducationBudget({
       target={target}
       progress={progress}
       message={<Message remaining={remaining} />}
-      icon={<Gift className="text-muted-foreground size-5" />}
+      icon={<GraduationCap className="text-muted-foreground size-5" />}
     />
   );
 }

@@ -21,7 +21,7 @@ import type { IncomeData } from "@/types/income";
 import { formatDateForInput } from "@/utils/format";
 import { Spinner } from "../ui/spinner";
 
-type EditIncomeProps = {
+type EditIncomeModalProps = {
   id: number;
   open: boolean;
   title: string;
@@ -44,14 +44,14 @@ const incomeSchema = z.object({
 type IncomeFormInput = z.input<typeof incomeSchema>;
 type IncomeSchema = z.output<typeof incomeSchema>;
 
-export function EditIncome({
+export function EditIncomeModal({
   id,
   open,
   onOpenChange,
   title,
   amount,
   date,
-}: EditIncomeProps) {
+}: EditIncomeModalProps) {
   const { register, reset, handleSubmit } = useForm<
     IncomeFormInput,
     unknown,
@@ -81,16 +81,15 @@ export function EditIncome({
         onSuccess: () => {
           toast.add({
             type: "success",
-            description: "The income was updated.",
+            description: "Income updated successfully.",
           });
           onOpenChange();
         },
         onError: () => {
           toast.add({
             type: "error",
-            description: "The income could not be updated.",
+            description: "Failed to update income. Please try again.",
           });
-          onOpenChange();
         },
       },
     );
@@ -105,7 +104,7 @@ export function EditIncome({
               Edit income
             </DialogTitle>
             <DialogDescription className="mb-4">
-              Fill in the details of the income to edit it.
+              Update the details below to edit this income.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>

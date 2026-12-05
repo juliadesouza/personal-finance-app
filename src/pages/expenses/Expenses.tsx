@@ -4,7 +4,7 @@ import type { Expense, ExpenseSortField } from "@/types/expense";
 import { useExpenses, useExpenseDates } from "@/hooks/use-expenses";
 import useDebouncedValue from "@/hooks/use-debounced-value";
 import { toast } from "@/components/ui/toast";
-import { EditExpense } from "@/components/expenses/EditExpense";
+import { EditExpenseModal } from "@/components/expenses/EditExpenseModal";
 import { type Period, type Date } from "@/types/date";
 import { getDefaultPeriod, ALL } from "@/utils/format";
 import ExpensesFilter from "@/components/expenses/ExpensesFilter";
@@ -119,7 +119,7 @@ export default function Expenses() {
             isLoading={isPendingExpenses}
           />
           {editingExpense && (
-            <EditExpense
+            <EditExpenseModal
               key={editingExpense.id}
               id={editingExpense.id}
               title={editingExpense.title}

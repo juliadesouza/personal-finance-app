@@ -90,8 +90,8 @@ export function IncomeTable({
       {isLoading && <SkeletonTable />}
       {hasNoData && (
         <p className="mt-16 text-center text-muted-foreground">
-          No expenses found for the selected filters. Try changing your filters
-          or adding new expenses.
+          No income found for the selected filters. Try changing your filters or
+          adding new income.
         </p>
       )}
     </>

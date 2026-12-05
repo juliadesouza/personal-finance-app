@@ -25,7 +25,7 @@ export function WalletOverviewCard({
           {isLoading ? (
             <Skeleton className="h-4 w-37.5 rounded-md" />
           ) : (
-            (formatCurrency(value) ?? "N/A")
+            (formatCurrency(value) ?? 0)
           )}
         </span>
         <p className="text-xs text-muted-foreground font-normal">{subtitle}</p>

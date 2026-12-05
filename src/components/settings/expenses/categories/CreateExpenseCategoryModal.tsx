@@ -14,31 +14,14 @@ import { Label } from "@/components/ui/label";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
-import type {
-  CategoryData,
-  PaymentMethodData,
-  SettingsType,
-} from "@/types/setting";
+import type { CategoryData } from "@/types/expense";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-export interface AddSettingProps {
-  type: SettingsType;
-  onAdd: (data: CategoryData | PaymentMethodData) => void;
+export interface CreateExpenseCategoryModalProps {
+  onAdd: (data: CategoryData) => Promise<void>;
 }
-
-const TYPES_MAP = {
-  "expense-category": "Expense Category",
-  "payment-method": "Payment Method",
-  "expense-type": "Expense Type",
-};
-
-const PLACEHOLDERS_MAP = {
-  "expense-category": "Clothing...",
-  "payment-method": "Credit card...",
-  "expense-type": "Investment...",
-};
 
 const settingSchema = z.object({ title: z.string().min(3), color: z.string() });
 
@@ -46,7 +29,9 @@ type SettingSchema = z.infer<typeof settingSchema>;
 
 const defaultValues = { title: "", color: "" };
 
-export default function AddSetting({ type, onAdd }: AddSettingProps) {
+export default function CreateExpenseCategoryModal({
+  onAdd,
+}: CreateExpenseCategoryModalProps) {
   const [open, setOpen] = useState(false);
 
   const { register, handleSubmit, reset } = useForm<SettingSchema>({
@@ -55,11 +40,8 @@ export default function AddSetting({ type, onAdd }: AddSettingProps) {
   });
 
   const handleAdd = async (data: SettingSchema) => {
-    try {
-      await onAdd(data);
-    } finally {
-      setOpen(false);
-    }
+    await onAdd(data);
+    setOpen(false);
   };
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -80,20 +62,20 @@ export default function AddSetting({ type, onAdd }: AddSettingProps) {
         <form onSubmit={handleSubmit(handleAdd)}>
           <DialogHeader>
             <DialogTitle className="text-lg font-medium">
-              New {TYPES_MAP[type].toLowerCase()}
+              Add category
             </DialogTitle>
             <DialogDescription>
-              Fill in the details of the {TYPES_MAP[type].toLowerCase()}.
+              Create a category to organize your expenses.
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="flex flex-row items-center gap-2 mt-4">
+          <FieldGroup className="flex flex-row items-center gap-2 mt-8">
             <Field className="flex-1">
               <Label htmlFor="description">Color</Label>
               <Input
                 {...register("color")}
                 id="color"
-                placeholder="Ex: #000000"
+                placeholder="e.g. #000000"
                 type="color"
               />
             </Field>
@@ -102,7 +84,7 @@ export default function AddSetting({ type, onAdd }: AddSettingProps) {
               <Input
                 {...register("title")}
                 id="title"
-                placeholder={PLACEHOLDERS_MAP[type]}
+                placeholder={"e.g. Clothing"}
               />
             </Field>
           </FieldGroup>

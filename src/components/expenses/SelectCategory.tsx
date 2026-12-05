@@ -5,8 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Category } from "@/types/setting";
-import { useCategories } from "@/hooks/use-categories";
+import type { Category } from "@/types/expense";
+import { useExpenseCategories } from "@/hooks/use-expense-categories";
 
 interface SelectCategoryProps {
   value?: string;
@@ -14,7 +14,7 @@ interface SelectCategoryProps {
 }
 
 export function SelectCategory({ value, onChange }: SelectCategoryProps) {
-  const { getCategories } = useCategories();
+  const { getCategories } = useExpenseCategories();
 
   const categories = getCategories?.data;
 
@@ -31,7 +31,9 @@ export function SelectCategory({ value, onChange }: SelectCategoryProps) {
   return (
     <Select value={value} onValueChange={handleOnValueChange}>
       <SelectTrigger className="w-full max-w-64">
-        <SelectValue>{selectedCategory?.title}</SelectValue>
+        <SelectValue placeholder="Select category">
+          {selectedCategory?.title}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {categories?.map((item: Category) => (

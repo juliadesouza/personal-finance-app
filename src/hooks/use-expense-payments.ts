@@ -3,27 +3,29 @@ import {
   getPayments as getPaymentsService,
   createPayment as createPaymentService,
   deletePayment as deletePaymentService,
-} from "@/services/settings-service";
-import { type PaymentMethodData } from "@/types/setting";
+} from "@/services/expenses-service";
+import { type PaymentMethodData } from "@/types/expense";
 
-export function usePayments() {
+export function useExpensePayments() {
   const queryClient = useQueryClient();
 
   const getPayments = useQuery({
-    queryKey: ["payments"],
+    queryKey: ["expense-payments"],
     queryFn: getPaymentsService,
   });
 
   const createPayment = useMutation({
-    mutationKey: ["create-payment"],
+    mutationKey: ["create-expense-payment"],
     mutationFn: (data: PaymentMethodData) => createPaymentService(data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["payments"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["expense-payments"] }),
   });
 
   const deletePayment = useMutation({
-    mutationKey: ["delete-payment"],
+    mutationKey: ["delete-expense-payment"],
     mutationFn: (id: number) => deletePaymentService(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["payments"] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["expense-payments"] }),
   });
 
   return { getPayments, createPayment, deletePayment };

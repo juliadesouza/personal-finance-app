@@ -45,10 +45,10 @@ export function LoadingSavingsBudget() {
 }
 
 export function SavingsBudget({
-  saved,
-  target,
-  remaining,
-  progress,
+  saved = 0,
+  target = 0,
+  remaining = 0,
+  progress = 0,
 }: SavingsBudgetProps) {
   return (
     <DetailedCard

@@ -25,7 +25,7 @@ import { formatDateForInput } from "@/utils/format";
 import { Checkbox } from "../ui/checkbox";
 import { Spinner } from "../ui/spinner";
 
-interface EditExpenseProps {
+interface EditExpenseModalProps {
   id: number;
   title: string;
   amount: number;
@@ -56,7 +56,7 @@ const expenseSchema = z.object({
 type ExpenseFormInput = z.input<typeof expenseSchema>;
 type ExpenseSchema = z.output<typeof expenseSchema>;
 
-export function EditExpense({
+export function EditExpenseModal({
   id,
   title,
   amount,
@@ -67,7 +67,7 @@ export function EditExpense({
   open,
   onOpenChange,
   isSimulation,
-}: EditExpenseProps) {
+}: EditExpenseModalProps) {
   const { register, control, reset, handleSubmit } = useForm<
     ExpenseFormInput,
     unknown,
@@ -119,16 +119,15 @@ export function EditExpense({
         onSuccess: () => {
           toast.add({
             type: "success",
-            description: "The expense was updated.",
+            description: "Expense updated successfully.",
           });
           onOpenChange();
         },
         onError: () => {
           toast.add({
             type: "error",
-            description: "The expense could not be updated.",
+            description: "Failed to update expense. Please try again.",
           });
-          onOpenChange();
         },
       },
     );
@@ -143,7 +142,7 @@ export function EditExpense({
               Edit expense
             </DialogTitle>
             <DialogDescription className="mb-4">
-              Fill in the details of the expense to edit it.
+              Update the details below to edit this expense.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>

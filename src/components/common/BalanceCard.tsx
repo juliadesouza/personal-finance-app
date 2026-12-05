@@ -33,7 +33,7 @@ export function BalanceCard({
           {isLoading ? (
             <Skeleton className="h-4 w-37.5" />
           ) : (
-            (formatCurrency(value) ?? "N/A")
+            (formatCurrency(value) ?? 0)
           )}
         </span>
       </CardContent>

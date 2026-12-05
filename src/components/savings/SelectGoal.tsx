@@ -31,7 +31,9 @@ export function SelectGoal({ value, onChange }: SelectGoalProps) {
   return (
     <Select value={value} onValueChange={handleOnValueChange}>
       <SelectTrigger className="w-full">
-        <SelectValue>{selectedGoal?.title}</SelectValue>
+        <SelectValue placeholder="Select goal">
+          {selectedGoal?.title}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {data?.map((item: Goal) => (

@@ -1,30 +1,29 @@
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogTrigger,
   DialogTitle,
   DialogDescription,
   DialogFooter,
   DialogClose,
-  DialogTrigger,
 } from "../ui/dialog";
-import { FieldGroup, Field } from "../ui/field";
+import { Button } from "../ui/button";
+import { PlusIcon } from "lucide-react";
+import { Field, FieldGroup } from "../ui/field";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import z from "zod";
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { Button } from "../ui/button";
+import { useForm } from "react-hook-form";
+import { useIncome } from "@/hooks/use-income";
 import { toast } from "../ui/toast";
-import { useSavings } from "@/hooks/use-savings";
+import type { IncomeData } from "@/types/income";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Spinner } from "@/components/ui/spinner";
-import { SelectGoal } from "./SelectGoal";
-import type { SavingData } from "@/types/saving";
-import { PlusIcon } from "lucide-react";
 
-const savingSchema = z.object({
-  goalId: z.coerce.number().positive("Select a goal"),
+const incomeSchema = z.object({
+  title: z.string().trim().min(1, "Title is required"),
   amount: z.preprocess((val) => {
     if (typeof val === "string") {
       return Number(val.replace(",", "."));
@@ -34,50 +33,48 @@ const savingSchema = z.object({
   date: z.string().min(1, "Date is required"),
 });
 
-type SavingFormInput = z.input<typeof savingSchema>;
-type SavingSchema = z.output<typeof savingSchema>;
-
 const defaultValues = {
-  goalId: undefined,
-  amount: 0,
+  title: "",
+  amount: undefined,
   date: "",
-} satisfies Partial<SavingFormInput>;
+};
 
-export function AddSaving() {
+type IncomeFormInput = z.input<typeof incomeSchema>;
+type IncomeSchema = z.output<typeof incomeSchema>;
+
+export function CreateIncomeModal() {
   const [open, setOpen] = useState(false);
 
-  const { register, reset, handleSubmit, control } = useForm<
-    SavingFormInput,
-    unknown,
-    SavingSchema
-  >({
-    resolver: zodResolver(savingSchema),
-    defaultValues,
-  });
+  const { register, handleSubmit, reset } = useForm<
+    IncomeFormInput,
+    undefined,
+    IncomeSchema
+  >({ resolver: zodResolver(incomeSchema), defaultValues });
+  const { createIncome } = useIncome();
 
-  const { createSaving } = useSavings();
-  const isLoading = createSaving?.isPending || false;
+  const isLoading = createIncome?.isPending || false;
 
   const handleOpenChange = () => {
+    if (isLoading) return;
+
     setOpen((curr) => !curr);
     reset(defaultValues);
   };
 
-  const handleAdd = (data: SavingSchema) => {
-    createSaving.mutate(data as SavingData, {
+  const handleAdd = (data: IncomeSchema) => {
+    createIncome.mutate(data as IncomeData, {
       onSuccess: () => {
         toast.add({
           type: "success",
-          description: "Savings has been added successfully.",
+          description: "Your income has been added successfully.",
         });
         setOpen(false);
       },
       onError: () => {
         toast.add({
           type: "error",
-          description: "We couldn't add to savings. Please try again.",
+          description: "We couldn't add your income. Please try again.",
         });
-        setOpen(false);
       },
     });
   };
@@ -87,21 +84,29 @@ export function AddSaving() {
       <DialogTrigger
         render={
           <Button className="cursor-pointer">
-            <PlusIcon /> Add to savings
+            <PlusIcon /> Add Income
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-md" showCloseButton={false}>
+      <DialogContent className="sm-max-w-md" showCloseButton={false}>
         <form onSubmit={handleSubmit(handleAdd)}>
           <DialogHeader>
             <DialogTitle className="text-lg font-medium">
-              Add to savings
+              New Income
             </DialogTitle>
-            <DialogDescription className="mb-4">
-              Enter the amount you'd like to add to your savings.
+            <DialogDescription>
+              Add the details below to keep your income records up to date.
             </DialogDescription>
           </DialogHeader>
-          <FieldGroup>
+          <FieldGroup className="mt-8 mb-8">
+            <Field>
+              <Label htmlFor="title">Title</Label>
+              <Input
+                id="title"
+                placeholder="e.g Salary"
+                {...register("title")}
+              />
+            </Field>
             <div className="flex items-center gap-2">
               <Field>
                 <Label htmlFor="amount">Amount</Label>
@@ -114,25 +119,12 @@ export function AddSaving() {
                 />
               </Field>
               <Field>
-                <Label htmlFor="amount">Date</Label>
+                <Label htmlFor="date">Date</Label>
                 <Input id="date" type="date" {...register("date")} />
               </Field>
             </div>
-            <Field>
-              <Label htmlFor="goalId">Goal</Label>
-              <Controller
-                name="goalId"
-                control={control}
-                render={({ field }) => (
-                  <SelectGoal
-                    value={field.value ? String(field.value) : ""}
-                    onChange={(value) => field.onChange(Number(value))}
-                  />
-                )}
-              />
-            </Field>
           </FieldGroup>
-          <DialogFooter className="flex items-center justify-between gap-2 mt-4">
+          <DialogFooter>
             <DialogClose
               render={
                 <Button

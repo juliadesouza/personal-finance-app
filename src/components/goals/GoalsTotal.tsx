@@ -52,14 +52,17 @@ export function GoalsTotal({ items, isLoading }: GoalTotalProps) {
         </CardDescription>
         <CardContent className="grid grid-cols-2 p-0 mt-4">
           {!isLoading &&
-            items.map((item: Item) => {
+            items.map((item: Item, idx) => {
               const StatusIcon = GOAL_STATUS_ICON[item.status];
               const iconClassname = GOAL_STATUS_ICON_CLASSES[item.status];
               const circleClassname = GOAL_STATUS_CIRCLE[item.status];
               const textClassname = GOAL_STATUS_TEXT[item.status];
 
               return (
-                <div className="flex items-center gap-3 border rounded-full p-1">
+                <div
+                  className="flex items-center gap-3 border rounded-full p-1"
+                  key={`goal-status-${idx}`}
+                >
                   <div className={circleClassname}>
                     <StatusIcon className={iconClassname} />
                   </div>

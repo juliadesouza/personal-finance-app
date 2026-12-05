@@ -4,16 +4,19 @@ import {
   deleteSaving as deleteSavingService,
   getSavings as getSavingsService,
   getDates,
+  getMonthlyTotals,
 } from "@/services/savings-service";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FilterSaving } from "@/types/saving";
 import { invalidateGoals } from "@/lib/invalidate-goals";
+import { invalidateWallet } from "@/lib/invalidate-wallet";
 
 export const savingsKeys = {
   all: ["savings"] as const,
   list: (filters: FilterSaving) =>
     [...savingsKeys.all, "list", filters] as const,
   dates: () => [...savingsKeys.all, "dates"] as const,
+  monthlyTotals: () => [...savingsKeys.all, "monthly-totals"] as const,
 };
 
 export function useSavings(
@@ -33,10 +36,9 @@ export function useSavings(
     mutationFn: createSavingService,
     onSuccess: () =>
       Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: savingsKeys.all,
-        }),
+        queryClient.invalidateQueries({ queryKey: savingsKeys.all }),
         invalidateGoals(queryClient),
+        invalidateWallet(queryClient),
       ]),
   });
 
@@ -47,6 +49,7 @@ export function useSavings(
       Promise.all([
         queryClient.invalidateQueries({ queryKey: savingsKeys.all }),
         invalidateGoals(queryClient),
+        invalidateWallet(queryClient),
       ]),
   });
 
@@ -57,6 +60,7 @@ export function useSavings(
       Promise.all([
         queryClient.invalidateQueries({ queryKey: savingsKeys.all }),
         invalidateGoals(queryClient),
+        invalidateWallet(queryClient),
       ]),
   });
 
@@ -79,5 +83,12 @@ export function useSavingDates() {
     queryKey: savingsKeys.dates(),
     queryFn: getDates,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useSavingsMonthlyTotals() {
+  return useQuery({
+    queryKey: savingsKeys.monthlyTotals(),
+    queryFn: getMonthlyTotals,
   });
 }

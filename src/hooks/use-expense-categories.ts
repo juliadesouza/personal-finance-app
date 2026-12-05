@@ -3,29 +3,29 @@ import {
   getCategories as getCategoriesService,
   createCategory as createCategoryService,
   deleteCategory as deleteCategoryService,
-} from "@/services/settings-service";
-import { type CategoryData } from "@/types/setting";
+} from "@/services/expenses-service";
+import { type CategoryData } from "@/types/expense";
 
-export function useCategories() {
+export function useExpenseCategories() {
   const queryClient = useQueryClient();
 
   const getCategories = useQuery({
-    queryKey: ["categories"],
+    queryKey: ["expense-categories"],
     queryFn: getCategoriesService,
   });
 
   const createCategory = useMutation({
-    mutationKey: ["createCategory"],
+    mutationKey: ["create-expense-category"],
     mutationFn: (data: CategoryData) => createCategoryService(data),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["categories"] }),
+      queryClient.invalidateQueries({ queryKey: ["expense-categories"] }),
   });
 
   const deleteCategory = useMutation({
-    mutationKey: ["deleteCategory"],
+    mutationKey: ["delete-expense-category"],
     mutationFn: (id: number) => deleteCategoryService(id),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["categories"] }),
+      queryClient.invalidateQueries({ queryKey: ["expense-categories"] }),
   });
 
   return { getCategories, createCategory, deleteCategory };

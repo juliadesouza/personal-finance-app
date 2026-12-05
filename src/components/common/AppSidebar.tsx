@@ -19,6 +19,7 @@ import {
   Goal,
   Settings,
   PiggyBank,
+  Heart,
 } from "lucide-react";
 import { AppAvatar } from "./AppAvatar";
 import { useNavigate, useLocation } from "react-router";
@@ -89,6 +90,16 @@ export function AppSidebar() {
               >
                 <Goal />
                 <span>Goals</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={pathname === "/dashboard/wishlist"}
+                className="cursor-pointer"
+                onClick={() => navigate("/dashboard/wishlist")}
+              >
+                <Heart />
+                <span>Wishlist</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>

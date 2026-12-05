@@ -21,6 +21,11 @@ export async function updateSaving({ id, saving }: UpdateSaving) {
   return data;
 }
 
+export async function getMonthlyTotals() {
+  const { data } = await api.get("/savings/summary/by-month");
+  return data;
+}
+
 export async function getDates() {
   const { data } = await api.get("/savings/dates");
   return data;

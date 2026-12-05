@@ -12,7 +12,7 @@ export function formatCurrency(value: number): string | null {
 }
 
 export function formatDate(value: string): string {
-  const [year, month, day] = value.split(" ")[0].split("-");
+  const [year, month, day] = value.split("T")[0].split("-");
   return `${day}/${month}/${year}`;
 }
 
@@ -42,7 +42,7 @@ export function getDefaultPeriod(dateOptions: DateOption[]): Period {
   return { year: y, month: m };
 }
 
-export const formatDateForInput = (date: string) => date.split(" ")[0];
+export const formatDateForInput = (date: string) => date.split("T")[0];
 
 export function getPageItems(
   page: number,

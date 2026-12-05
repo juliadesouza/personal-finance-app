@@ -35,10 +35,10 @@ type MonthlyBudgetProps = {
 };
 
 export function MonthlyBudget({
-  income,
-  expenses,
-  savings,
-  isLoading,
+  income = 0,
+  expenses = 0,
+  savings = 0,
+  isLoading = false,
 }: MonthlyBudgetProps) {
   const spent = expenses + savings;
   const remaining = income - spent;
@@ -140,7 +140,7 @@ export function MonthlyBudget({
             {isLoading ? (
               <Skeleton className="h-4 w-25" />
             ) : (
-              (formatCurrency(income) ?? "N/A")
+              (formatCurrency(income) ?? 0)
             )}
           </p>
         </div>
@@ -150,7 +150,7 @@ export function MonthlyBudget({
             {isLoading ? (
               <Skeleton className="h-4 w-25 ml-auto" />
             ) : (
-              (formatCurrency(spent) ?? "N/A")
+              (formatCurrency(spent) ?? 0)
             )}
           </p>
         </div>
