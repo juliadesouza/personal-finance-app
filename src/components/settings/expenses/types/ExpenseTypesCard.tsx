@@ -1,57 +1,57 @@
-import { CircleSmall, Layers } from "lucide-react";
+import { Layers } from "lucide-react";
 import { useExpenseTypes } from "@/hooks/use-expense-types";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { Type } from "@/types/expense";
+import { SettingFormDialog } from "../../SettingFormDialog";
+import { ColorLabel, SettingsListCard } from "../../SettingsListCard";
+import { runWithToast } from "@/lib/run-with-toast";
 
+// Matches the API's savings target (30% of income).
+const SAVINGS_SHARE = 30;
+
+const toPercent = (fraction: number) => Math.round(Number(fraction) * 100);
+
+/**
+ * Expense types are shared by every user; edits here are saved as this
+ * user's own title, colour and share, and do not affect anyone else.
+ */
 export function ExpenseTypesCard() {
-  const { getTypes } = useExpenseTypes();
-
-  const data = getTypes?.data ?? [];
-  const isPending = getTypes?.isPending;
-
+  const { getTypes, updateType } = useExpenseTypes();
+  const types: Type[] = getTypes.data ?? [];
   return (
-    <div className="flex flex-col border rounded-lg px-4 pt-4 pb-4">
-      <div className="flex items-center justify-between gap-2 border-b pb-2">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center bg-sidebar p-1.5 rounded-md">
-            <Layers className={"size-4.5 text-primary"} />
-          </div>
-          <h2 className="text-md font-medium">Expense Types</h2>
-        </div>
-      </div>
-      {isPending && (
-        <div className="flex flex-col gap-2 mt-4">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <Skeleton className="h-6" key={idx} />
-          ))}
-        </div>
+    <SettingsListCard<Type>
+      icon={<Layers className="size-4.5 text-primary" />}
+      heading="Expense Types"
+      items={types}
+      isPending={getTypes.isPending}
+      isError={getTypes.isError}
+      loadErrorMessage="Unable to load expense types."
+      renderLabel={(type) => <ColorLabel {...type} />}
+      renderDetails={(type) => `${toPercent(type.percentage)}%`}
+      renderActions={(type) => (
+        <SettingFormDialog
+          mode="edit"
+          entityLabel="expense type"
+          description={`Together the types can use up to ${100 - SAVINGS_SHARE}%, because ${SAVINGS_SHARE}% is reserved for savings.`}
+          withColor
+          withPercentage
+          initialValues={{ ...type, percentage: toPercent(type.percentage) }}
+          onSubmit={({ title, color, percentage = 0 }) =>
+            runWithToast(
+              () =>
+                updateType.mutateAsync({
+                  id: type.id,
+                  data: {
+                    title,
+                    color: color ?? type.color,
+                    percentage: percentage / 100,
+                  },
+                }),
+              "Expense type updated successfully.",
+              "Unable to update expense type.",
+            )
+          }
+        />
       )}
-      {!isPending && (
-        <div className="max-h-50 overflow-y-auto overflow-x-hidden mt-2">
-          <Table>
-            <TableBody>
-              {data.map(({ id, title: name, color, percentage }: Type) => (
-                <TableRow key={id} className="hover:bg-transparent">
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <CircleSmall
-                        fill={color}
-                        color={color}
-                        className="size-4"
-                      />
-                      <span>{name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-end font-medium">
-                    {Number(percentage) * 100}%
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+    />
   );
 }

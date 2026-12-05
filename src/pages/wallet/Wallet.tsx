@@ -20,6 +20,7 @@ import {
   LoadingSavingsBudget,
 } from "@/components/wallet/SavingsBudget";
 import { TopExpenses } from "@/components/wallet/TopExpenses";
+import { ExpensesByKind } from "@/components/wallet/ExpensesByKind";
 import { WalletOverview } from "@/components/wallet/WalletOverview";
 import { useWalletDates, useWallet } from "@/hooks/use-wallet";
 import type { Period, Date } from "@/types/date";
@@ -46,6 +47,7 @@ export default function Wallet() {
     essentialBudget,
     discretionaryBudget,
     educationBudget,
+    expensesByKind,
     topExpenses,
     monthlyEssentialBudget,
   } = useWallet(
@@ -125,6 +127,7 @@ export default function Wallet() {
               <EducationBudget {...educationBudget} />
             )}
           </div>
+          <ExpensesByKind data={expensesByKind} isLoading={isPending} />
           <div className="grid grid-cols-2 gap-8">
             <TopExpenses expenses={topExpenses} isLoading={isPending} />
             <MonthlyEssentialBudget

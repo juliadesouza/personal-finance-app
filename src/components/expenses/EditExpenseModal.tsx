@@ -16,11 +16,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SelectPayment } from "./SelectPayment";
 import { SelectCategory } from "./SelectCategory";
 import { SelectType } from "./SelectType";
+import { SelectKind } from "./SelectKind";
 import { useEffect } from "react";
 import { Button } from "../ui/button";
 import { toast } from "../ui/toast";
 import { useExpenses } from "@/hooks/use-expenses";
-import { type ExpenseData } from "@/types/expense";
+import { type ExpenseData, type ExpenseKind } from "@/types/expense";
 import { formatDateForInput } from "@/utils/format";
 import { Checkbox } from "../ui/checkbox";
 import { Spinner } from "../ui/spinner";
@@ -36,6 +37,7 @@ interface EditExpenseModalProps {
   open: boolean;
   onOpenChange: () => void;
   isSimulation: boolean;
+  kind: ExpenseKind;
 }
 
 const expenseSchema = z.object({
@@ -51,6 +53,7 @@ const expenseSchema = z.object({
   typeId: z.coerce.number().positive("Select a type"),
   date: z.string().min(1, "Date is required"),
   isSimulation: z.boolean().default(false),
+  kind: z.enum(["FIXED", "EXTRA"]).default("EXTRA"),
 });
 
 type ExpenseFormInput = z.input<typeof expenseSchema>;
@@ -67,6 +70,7 @@ export function EditExpenseModal({
   open,
   onOpenChange,
   isSimulation,
+  kind,
 }: EditExpenseModalProps) {
   const { register, control, reset, handleSubmit } = useForm<
     ExpenseFormInput,
@@ -82,6 +86,7 @@ export function EditExpenseModal({
       typeId,
       date: formatDateForInput(date),
       isSimulation,
+      kind,
     },
   });
 
@@ -98,6 +103,7 @@ export function EditExpenseModal({
         typeId,
         date: formatDateForInput(date),
         isSimulation,
+        kind,
       });
     }
   }, [
@@ -110,6 +116,7 @@ export function EditExpenseModal({
     typeId,
     reset,
     isSimulation,
+    kind,
   ]);
 
   const handleEdit = (data: ExpenseSchema) => {
@@ -204,10 +211,25 @@ export function EditExpenseModal({
               </Field>
             </div>
 
-            <Field>
-              <Label htmlFor="date">Date</Label>
-              <Input id="date" type="date" {...register("date")} />
-            </Field>
+            <div className="flex items-center gap-2">
+              <Field>
+                <Label htmlFor="date">Date</Label>
+                <Input id="date" type="date" {...register("date")} />
+              </Field>
+              <Field>
+                <Label htmlFor="kind">Kind</Label>
+                <Controller
+                  name="kind"
+                  control={control}
+                  render={({ field }) => (
+                    <SelectKind
+                      value={field.value ?? "EXTRA"}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </Field>
+            </div>
             <Field orientation="horizontal">
               <Controller
                 name="isSimulation"

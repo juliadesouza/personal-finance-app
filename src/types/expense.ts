@@ -9,6 +9,15 @@ export type Expense = {
   installmentsTotal: number;
   installmentNumber: number;
   isSimulation: boolean;
+  kind: ExpenseKind;
+};
+
+/** Fixed: recurring commitments such as rent. Extra: everything else. */
+export type ExpenseKind = "FIXED" | "EXTRA";
+
+export const EXPENSE_KIND_LABELS: Record<ExpenseKind, string> = {
+  FIXED: "Fixed",
+  EXTRA: "Extra",
 };
 
 export type ExpenseData = {
@@ -20,6 +29,7 @@ export type ExpenseData = {
   paymentMethodId: number;
   installments: number;
   isSimulation: boolean;
+  kind: ExpenseKind;
 };
 
 export type ExpenseSortField =
@@ -27,13 +37,14 @@ export type ExpenseSortField =
   | "title"
   | "category"
   | "type"
-  | "payment";
+  | "payment"
+  | "kind";
 
 export type FilterExpense = {
   month?: number;
   year?: number;
   search?: string;
-  sortBy?: "title" | "date" | "category" | "payment" | "type";
+  sortBy?: ExpenseSortField;
   order?: "asc" | "desc";
   page?: number;
   pageSize?: number;
@@ -78,6 +89,14 @@ export type Type = {
   id: number;
   title: string;
   color: string;
+  /** Fraction of income, e.g. 0.6 for 60%. */
+  percentage: number;
+};
+
+export type TypeData = {
+  title: string;
+  color: string;
+  /** Fraction of income, e.g. 0.6 for 60%. */
   percentage: number;
 };
 

@@ -3,7 +3,9 @@ import {
   getPayments as getPaymentsService,
   createPayment as createPaymentService,
   deletePayment as deletePaymentService,
+  updatePayment as updatePaymentService,
 } from "@/services/expenses-service";
+import { invalidateExpenseSettings } from "@/lib/invalidate-expense-settings";
 import { type PaymentMethodData } from "@/types/expense";
 
 export function useExpensePayments() {
@@ -28,5 +30,16 @@ export function useExpensePayments() {
       queryClient.invalidateQueries({ queryKey: ["expense-payments"] }),
   });
 
-  return { getPayments, createPayment, deletePayment };
+  const updatePayment = useMutation({
+    mutationKey: ["update-expense-payment"],
+    mutationFn: ({ id, data }: { id: number; data: PaymentMethodData }) =>
+      updatePaymentService(id, data),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["expense-payments"] }),
+        invalidateExpenseSettings(queryClient),
+      ]),
+  });
+
+  return { getPayments, createPayment, updatePayment, deletePayment };
 }

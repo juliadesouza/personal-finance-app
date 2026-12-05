@@ -40,6 +40,30 @@ const priorityStyles: Record<Priority, string> = {
   HIGH: "bg-red-50 text-red-700",
 };
 
+/** The lowest price seen, and how far below the regular price it is. */
+function LowestPrice({
+  price,
+  lowestPrice,
+}: Pick<WishlistItem, "price" | "lowestPrice">) {
+  if (lowestPrice === null || lowestPrice === undefined) return null;
+
+  const regular = Number(price);
+  const lowest = Number(lowestPrice);
+  const discount = regular > 0 ? Math.round((1 - lowest / regular) * 100) : 0;
+
+  return (
+    <p className="mb-2 text-xs text-muted-foreground">
+      Lowest found:{" "}
+      <span className="font-medium text-foreground">
+        {formatCurrency(lowest)}
+      </span>
+      {discount > 0 && (
+        <span className="ml-1 font-medium text-green-700">−{discount}%</span>
+      )}
+    </p>
+  );
+}
+
 export default function Wishlist() {
   const [selectedCategoryId, setSelectedCategoryId] = useState(ALL);
   const [selectedPriority, setSelectedPriority] = useState(ALL);
@@ -160,6 +184,7 @@ export default function Wishlist() {
                   <span className="text-base font-semibold">
                     {formatCurrency(item.price) ?? 0}
                   </span>
+                  <LowestPrice price={item.price} lowestPrice={item.lowestPrice} />
                   <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                     {item.tags.map((tag: Tag) => (
                       <span
@@ -189,6 +214,7 @@ export default function Wishlist() {
             id={editingItem.id}
             title={editingItem.title}
             price={editingItem.price}
+            lowestPrice={editingItem.lowestPrice}
             categoryId={editingItem.category.id}
             priority={editingItem.priority as WishlistPriority}
             tagIds={editingItem.tags.map((tag) => tag.id)}

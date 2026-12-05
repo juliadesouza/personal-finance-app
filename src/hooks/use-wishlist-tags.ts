@@ -3,7 +3,9 @@ import {
   getTags as getTagsService,
   createTag as createTagService,
   deleteTag as deleteTagService,
+  updateTag as updateTagService,
 } from "@/services/wishlist-service";
+import { wishlistKeys } from "@/hooks/use-wishlist";
 import { type TagData } from "@/types/wishlist";
 
 export function useWishlistTags() {
@@ -28,5 +30,17 @@ export function useWishlistTags() {
       queryClient.invalidateQueries({ queryKey: ["wishlist-tags"] }),
   });
 
-  return { getTags, createTag, deleteTag };
+  // Wishlist cards show tag titles, so refresh them too.
+  const updateTag = useMutation({
+    mutationKey: ["update-wishlist-tag"],
+    mutationFn: ({ id, data }: { id: number; data: TagData }) =>
+      updateTagService(id, data),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["wishlist-tags"] }),
+        queryClient.invalidateQueries({ queryKey: wishlistKeys.all }),
+      ]),
+  });
+
+  return { getTags, createTag, updateTag, deleteTag };
 }

@@ -3,7 +3,9 @@ import {
   getCategories as getCategoriesService,
   createCategory as createCategoryService,
   deleteCategory as deleteCategoryService,
+  updateCategory as updateCategoryService,
 } from "@/services/expenses-service";
+import { invalidateExpenseSettings } from "@/lib/invalidate-expense-settings";
 import { type CategoryData } from "@/types/expense";
 
 export function useExpenseCategories() {
@@ -28,5 +30,16 @@ export function useExpenseCategories() {
       queryClient.invalidateQueries({ queryKey: ["expense-categories"] }),
   });
 
-  return { getCategories, createCategory, deleteCategory };
+  const updateCategory = useMutation({
+    mutationKey: ["update-expense-category"],
+    mutationFn: ({ id, data }: { id: number; data: CategoryData }) =>
+      updateCategoryService(id, data),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["expense-categories"] }),
+        invalidateExpenseSettings(queryClient),
+      ]),
+  });
+
+  return { getCategories, createCategory, updateCategory, deleteCategory };
 }

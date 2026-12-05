@@ -25,6 +25,7 @@ import { useState } from "react";
 import { SelectPayment } from "./SelectPayment";
 import { SelectCategory } from "./SelectCategory";
 import { SelectType } from "./SelectType";
+import { SelectKind } from "./SelectKind";
 import { useExpenses } from "@/hooks/use-expenses";
 import { toast } from "../ui/toast";
 import z from "zod";
@@ -48,6 +49,7 @@ const expenseSchema = z.object({
   typeId: z.coerce.number().positive("Select a type"),
   installments: z.coerce.number().int().min(1).max(12),
   isSimulation: z.boolean().default(false),
+  kind: z.enum(["FIXED", "EXTRA"]).default("EXTRA"),
 });
 
 const defaultValues = {
@@ -59,6 +61,7 @@ const defaultValues = {
   typeId: undefined,
   installments: 1,
   isSimulation: false,
+  kind: "EXTRA" as const,
 };
 
 type ExpenseFormInput = z.input<typeof expenseSchema>;
@@ -221,6 +224,16 @@ export function CreateExpenseModal() {
                 />
               </Field>
             </div>
+            <Field>
+              <Label htmlFor="kind">Kind</Label>
+              <Controller
+                name="kind"
+                control={control}
+                render={({ field }) => (
+                  <SelectKind value={field.value ?? "EXTRA"} onChange={field.onChange} />
+                )}
+              />
+            </Field>
             <Field orientation="horizontal">
               <Controller
                 name="isSimulation"
