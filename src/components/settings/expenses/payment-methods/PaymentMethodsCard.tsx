@@ -1,38 +1,22 @@
+import { CreditCard } from "lucide-react";
+import { useExpensePayments } from "@/hooks/use-expense-payments";
+import type { PaymentMethod } from "@/types/expense";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
-import { CircleSmall, CreditCard, Trash } from "lucide-react";
-import type { PaymentMethodData, PaymentMethod } from "@/types/expense";
-import { useExpensePayments } from "@/hooks/use-expense-payments";
-import CreatePaymentMethodModal from "./CreatePaymentMethodModal";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
+import { SettingFormDialog, type SettingFormValues } from "../../SettingFormDialog";
+import { ColorLabel, SettingsListCard } from "../../SettingsListCard";
+import { runWithToast } from "@/lib/run-with-toast";
+
+const toData = ({ title, color }: SettingFormValues) => ({
+  title,
+  color: color ?? "#000000",
+});
 
 export function PaymentMethodsCard() {
-  const { getPayments, createPayment, deletePayment } = useExpensePayments();
+  const { getPayments, createPayment, updatePayment, deletePayment } =
+    useExpensePayments();
 
-  const data = getPayments?.data ?? [];
-  const isPending = getPayments?.isPending;
-
-  const handleAdd = async (payment: PaymentMethodData) => {
-    try {
-      await createPayment.mutateAsync(payment);
-
-      toast.add({
-        type: "success",
-        description: "Payment method created successfully.",
-      });
-    } catch {
-      toast.add({
-        type: "error",
-        description: "Unable to create payment method.",
-      });
-
-      throw new Error("Unable to create payment method.");
-    }
-  };
-
-  const handleDelete = (id: number) => {
+  const handleDelete = ({ id }: PaymentMethod) =>
     deletePayment.mutate(id, {
       onSuccess: () =>
         toast.add({
@@ -45,58 +29,49 @@ export function PaymentMethodsCard() {
           description: getErrorMessage(error, "Unable to delete payment method."),
         }),
     });
-  };
 
   return (
-    <div className="flex flex-col border rounded-lg px-4 pt-4 pb-4">
-      <div className="flex items-center justify-between gap-2 border-b pb-2">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center bg-sidebar p-1.5 rounded-md">
-            <CreditCard className="size-4.5 text-primary" />
-          </div>
-          <h2 className="text-md font-medium">Payment Methods</h2>
-        </div>
-        <CreatePaymentMethodModal onAdd={handleAdd} />
-      </div>
-      {isPending && (
-        <div className="flex flex-col gap-2 mt-4">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <Skeleton className="h-6" key={idx} />
-          ))}
-        </div>
+    <SettingsListCard<PaymentMethod>
+      icon={<CreditCard className="size-4.5 text-primary" />}
+      heading="Payment Methods"
+      items={getPayments.data ?? []}
+      isPending={getPayments.isPending}
+      isError={getPayments.isError}
+      loadErrorMessage="Unable to load payment methods."
+      headerAction={
+        <SettingFormDialog
+          mode="create"
+          entityLabel="payment method"
+          description="Create a payment method to track how you pay for your expenses."
+          titlePlaceholder="e.g. Credit Card"
+          withColor
+          onSubmit={(values) =>
+            runWithToast(
+              () => createPayment.mutateAsync(toData(values)),
+              "Payment method created successfully.",
+              "Unable to create payment method.",
+            )
+          }
+        />
+      }
+      renderLabel={(method) => <ColorLabel {...method} />}
+      renderActions={(method) => (
+        <SettingFormDialog
+          mode="edit"
+          entityLabel="payment method"
+          description="Expenses paid this way will show the new name and color."
+          withColor
+          initialValues={method}
+          onSubmit={(values) =>
+            runWithToast(
+              () => updatePayment.mutateAsync({ id: method.id, data: toData(values) }),
+              "Payment method updated successfully.",
+              "Unable to update payment method.",
+            )
+          }
+        />
       )}
-      {!isPending && (
-        <div className="max-h-50 overflow-y-auto overflow-x-hidden mt-2">
-          <Table>
-            <TableBody>
-              {data.map(({ id, title: name, color }: PaymentMethod) => (
-                <TableRow key={id} className="hover:bg-transparent">
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <CircleSmall
-                        fill={color}
-                        color={color}
-                        className="size-4"
-                      />
-                      <span>{name}</span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="text-end">
-                    <Button
-                      variant="ghost"
-                      className="cursor-pointer h-fit w-fit p-1"
-                      onClick={() => handleDelete(Number(id))}
-                    >
-                      <Trash className="size-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+      onDelete={handleDelete}
+    />
   );
 }

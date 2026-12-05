@@ -129,6 +129,7 @@ export default function Expenses() {
               paymentMethodId={editingExpense.payment.id}
               typeId={editingExpense.type.id}
               isSimulation={editingExpense.isSimulation}
+              kind={editingExpense.kind ?? "EXTRA"}
               open
               onOpenChange={() => setEditingExpense(null)}
             />

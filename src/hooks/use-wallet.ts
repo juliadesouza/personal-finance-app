@@ -30,6 +30,7 @@ export function useWallet(
     essentialBudget: data?.essentialBudget,
     discretionaryBudget: data?.discretionaryBudget,
     educationBudget: data?.educationBudget,
+    expensesByKind: data?.expensesByKind,
     topExpenses: data?.topExpenses,
     monthlyEssentialBudget: data?.monthlyEssentialBudget,
   };

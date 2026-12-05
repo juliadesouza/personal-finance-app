@@ -1,113 +1,74 @@
+import { Banknote } from "lucide-react";
 import { useExpenseCategories } from "@/hooks/use-expense-categories";
+import type { Category } from "@/types/expense";
 import { toast } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/error-message";
-import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
-import { CircleSmall, Banknote, Trash } from "lucide-react";
-import type { CategoryData, Category } from "@/types/expense";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableRow, TableCell } from "@/components/ui/table";
-import CreateExpenseCategoryModal from "./CreateExpenseCategoryModal";
+import { SettingFormDialog, type SettingFormValues } from "../../SettingFormDialog";
+import { ColorLabel, SettingsListCard } from "../../SettingsListCard";
+import { runWithToast } from "@/lib/run-with-toast";
+
+const toData = ({ title, color }: SettingFormValues) => ({
+  title,
+  color: color ?? "#000000",
+});
 
 export function ExpenseCategoriesCard() {
-  const { getCategories, createCategory, deleteCategory } =
+  const { getCategories, createCategory, updateCategory, deleteCategory } =
     useExpenseCategories();
 
-  const { isPending = false, isError = false } = getCategories;
-  const categories = getCategories?.data || [];
-
-  useEffect(() => {
-    if (isError) {
-      toast.add({
-        type: "error",
-        title: "Unable to load categories.",
-      });
-    }
-  }, [isError]);
-
-  const handleAdd = async (category: CategoryData) => {
-    try {
-      await createCategory.mutateAsync(category);
-
-      toast.add({
-        type: "success",
-        description: "Category created successfully.",
-      });
-    } catch {
-      toast.add({
-        type: "error",
-        description: "Unable to create category.",
-      });
-
-      throw new Error("Unable to create category.");
-    }
-  };
-
-  const handleDelete = (id: number) => {
+  const handleDelete = ({ id }: Category) =>
     deleteCategory.mutate(id, {
       onSuccess: () =>
-        toast.add({
-          type: "success",
-          description: "Category deleted successfully.",
-        }),
+        toast.add({ type: "success", description: "Category deleted successfully." }),
       onError: (error) =>
         toast.add({
           type: "error",
           description: getErrorMessage(error, "Unable to delete category."),
         }),
     });
-  };
 
   return (
-    <div className="flex flex-col border rounded-lg px-4 pt-4 pb-4">
-      <div className="flex items-center justify-between gap-2 border-b pb-2">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center bg-sidebar p-1.5 rounded-md">
-            <Banknote className={"size-4.5 text-primary"} />
-          </div>
-          <h2 className="text-md font-medium">Expense Categories</h2>
-        </div>
-        <CreateExpenseCategoryModal onAdd={handleAdd} />
-      </div>
-      {isPending && (
-        <div className="flex flex-col gap-2 mt-4">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <Skeleton className="h-6" key={idx} />
-          ))}
-        </div>
+    <SettingsListCard<Category>
+      icon={<Banknote className="size-4.5 text-primary" />}
+      heading="Expense Categories"
+      items={getCategories.data ?? []}
+      isPending={getCategories.isPending}
+      isError={getCategories.isError}
+      loadErrorMessage="Unable to load categories."
+      headerAction={
+        <SettingFormDialog
+          mode="create"
+          entityLabel="category"
+          description="Create a category to organize your expenses."
+          titlePlaceholder="e.g. Clothing"
+          withColor
+          onSubmit={(values) =>
+            runWithToast(
+              () => createCategory.mutateAsync(toData(values)),
+              "Category created successfully.",
+              "Unable to create category.",
+            )
+          }
+        />
+      }
+      renderLabel={(category) => <ColorLabel {...category} />}
+      renderActions={(category) => (
+        <SettingFormDialog
+          mode="edit"
+          entityLabel="category"
+          description="Expenses in this category will show the new name and color."
+          withColor
+          initialValues={category}
+          onSubmit={(values) =>
+            runWithToast(
+              () => updateCategory.mutateAsync({ id: category.id, data: toData(values) }),
+              "Category updated successfully.",
+              "Unable to update category.",
+            )
+          }
+        />
       )}
-      {!isPending && (
-        <div className="max-h-50 overflow-y-auto overflow-x-hidden mt-2">
-          <Table>
-            <TableBody>
-              {categories.map(({ id, title: name, color }: Category) => (
-                <TableRow key={id} className="hover:bg-transparent">
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <CircleSmall
-                        fill={color}
-                        color={color}
-                        className="size-4"
-                      />
-                      <span>{name}</span>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="text-end">
-                    <Button
-                      variant="ghost"
-                      className="cursor-pointer h-fit w-fit p-1"
-                      onClick={() => handleDelete(Number(id))}
-                    >
-                      <Trash className="size-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+      onDelete={handleDelete}
+    />
   );
 }

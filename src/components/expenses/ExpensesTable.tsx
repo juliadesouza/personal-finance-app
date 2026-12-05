@@ -1,4 +1,8 @@
-import type { Expense, ExpenseSortField } from "@/types/expense";
+import {
+  EXPENSE_KIND_LABELS,
+  type Expense,
+  type ExpenseSortField,
+} from "@/types/expense";
 import { formatDate, formatCurrency } from "@/utils/format";
 import { Button } from "@/components/ui/button";
 import { TriangleAlert, MoreHorizontalIcon } from "lucide-react";
@@ -79,6 +83,7 @@ export default function ExpensesTable({
               label="Payment Method"
               {...sortProps}
             />
+            <SortableHead field="kind" label="Kind" {...sortProps} />
             <TableHead>Installments</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
@@ -118,6 +123,9 @@ export default function ExpensesTable({
                   >
                     {expense.payment.title}
                   </span>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {EXPENSE_KIND_LABELS[expense.kind] ?? EXPENSE_KIND_LABELS.EXTRA}
                 </TableCell>
                 <TableCell>
                   {expense.installmentNumber}/{expense.installmentsTotal}

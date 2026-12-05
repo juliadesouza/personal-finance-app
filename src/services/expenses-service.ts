@@ -4,6 +4,7 @@ import type {
   UpdateExpense,
   CategoryData,
   PaymentMethodData,
+  TypeData,
 } from "@/types/expense";
 import { api } from "./api";
 
@@ -77,5 +78,21 @@ export async function deletePayment(id: number) {
 
 export async function getTypes() {
   const { data } = await api.get("/expenses/types");
+  return data;
+}
+
+export async function updateCategory(id: number, category: CategoryData) {
+  const { data } = await api.patch(`/expenses/categories/${id}`, category);
+  return data;
+}
+
+export async function updatePayment(id: number, method: PaymentMethodData) {
+  const { data } = await api.patch(`/expenses/payment-methods/${id}`, method);
+  return data;
+}
+
+/** `percentage` is a fraction of income, e.g. 0.6 for 60%. */
+export async function updateType(id: number, type: TypeData) {
+  const { data } = await api.patch(`/expenses/types/${id}`, type);
   return data;
 }

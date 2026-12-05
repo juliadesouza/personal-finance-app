@@ -24,43 +24,25 @@ import {
 import { useEffect } from "react";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { toast } from "../ui/toast";
-import z from "zod";
 import { useForm, Controller } from "react-hook-form";
 import type { WishlistItemData, WishlistPriority } from "@/types/wishlist";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Spinner } from "@/components/ui/spinner";
 import { SelectCategory } from "./SelectCategory";
 import { SelectTags } from "./SelectTags";
+import {
+  wishlistItemSchema,
+  type WishlistItemFormInput,
+  type WishlistItemSchema,
+} from "./wishlist-item-schema";
 
-const wishlistItemSchema = z.object({
-  title: z.string().trim().min(1, "Title is required"),
-  price: z.preprocess(
-    (val) => (typeof val === "string" ? Number(val.replace(",", ".")) : val),
-    z
-      .number()
-      .positive("Price must be greater than zero")
-      .refine(
-        (n) => Math.round(n * 100) / 100 === n,
-        "Use at most 2 decimal places",
-      ),
-  ),
-  imageUrl: z
-    .string()
-    .trim()
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
-  categoryId: z.coerce.number().int().positive("Select a category"),
-  tagIds: z.array(z.coerce.number().int().positive()),
-});
 
-type WishlistItemFormInput = z.input<typeof wishlistItemSchema>;
-type WishlistItemSchema = z.output<typeof wishlistItemSchema>;
 
 interface EditWishlistItemModalProps {
   id: number;
   title: string;
   price: number;
+  lowestPrice: number | null;
   imageUrl: string;
   categoryId: number;
   priority: WishlistPriority;
@@ -73,6 +55,7 @@ export function EditWishlistItemModal({
   id,
   title,
   price,
+  lowestPrice,
   imageUrl,
   priority,
   categoryId,
@@ -80,7 +63,13 @@ export function EditWishlistItemModal({
   open,
   onOpenChange,
 }: EditWishlistItemModalProps) {
-  const { register, handleSubmit, control, reset } = useForm<
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm<
     WishlistItemFormInput,
     undefined,
     WishlistItemSchema
@@ -89,6 +78,7 @@ export function EditWishlistItemModal({
     defaultValues: {
       title,
       price,
+      lowestPrice: lowestPrice ?? "",
       imageUrl,
       priority,
       categoryId,
@@ -104,13 +94,24 @@ export function EditWishlistItemModal({
       reset({
         title,
         price,
+        lowestPrice: lowestPrice ?? "",
         categoryId,
         priority,
         tagIds,
         imageUrl,
       });
     }
-  }, [title, price, categoryId, priority, tagIds, imageUrl, open, reset]);
+  }, [
+    title,
+    price,
+    lowestPrice,
+    categoryId,
+    priority,
+    tagIds,
+    imageUrl,
+    open,
+    reset,
+  ]);
 
   const handleEdit = (data: WishlistItemSchema) => {
     updateWishlistItem.mutate(
@@ -163,7 +164,7 @@ export function EditWishlistItemModal({
             </Field>
             <div className="flex items-center gap-2">
               <Field>
-                <Label htmlFor="price">Price</Label>
+                <Label htmlFor="price">Regular price</Label>
                 <Input
                   id="price"
                   placeholder="0.00"
@@ -196,6 +197,22 @@ export function EditWishlistItemModal({
                 />
               </Field>
             </div>
+            <Field>
+              <Label htmlFor="lowestPrice">Lowest price found</Label>
+              <Input
+                id="lowestPrice"
+                placeholder="Optional"
+                type="number"
+                step="0.01"
+                aria-invalid={!!errors.lowestPrice}
+                {...register("lowestPrice")}
+              />
+              {errors.lowestPrice && (
+                <p className="text-xs text-destructive">
+                  {errors.lowestPrice.message}
+                </p>
+              )}
+            </Field>
             <Field>
               <Label htmlFor="category">Category</Label>
               <Controller

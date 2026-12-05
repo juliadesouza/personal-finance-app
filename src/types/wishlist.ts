@@ -24,6 +24,8 @@ export type WishlistItem = {
   id: number;
   title: string;
   price: number;
+  /** Lowest price seen so far, or null if none recorded. */
+  lowestPrice: number | null;
   imageUrl: string;
   priority: string;
   category: Category;
@@ -33,6 +35,7 @@ export type WishlistItem = {
 export type WishlistItemData = {
   title: string;
   price: number;
+  lowestPrice: number | null;
   imageUrl: string;
   priority: string;
   categoryId: number;

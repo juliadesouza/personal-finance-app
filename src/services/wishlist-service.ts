@@ -63,3 +63,13 @@ export async function deleteTag(id: number) {
   const { data } = await api.delete(`/wishlist/tags/${id}`);
   return data;
 }
+
+export async function updateCategory(id: number, category: CategoryData) {
+  const { data } = await api.patch(`/wishlist/categories/${id}`, category);
+  return data;
+}
+
+export async function updateTag(id: number, tag: TagData) {
+  const { data } = await api.patch(`/wishlist/tags/${id}`, tag);
+  return data;
+}
